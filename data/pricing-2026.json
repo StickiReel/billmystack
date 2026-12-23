@@ -1,0 +1,500 @@
+{
+  "schemaVersion": "1.0.0",
+  "verifiedDate": "2026-12-23",
+  "currency": "USD",
+  "notes": "All prices verified live from official vendor pricing pages on 23 Dec 2026. USD list prices excluding VAT/sales tax.",
+  "categories": {
+    "automation": {
+      "id": "automation",
+      "title": "Workflow Automation Pricing",
+      "subtitle": "Make.com vs Zapier vs n8n Cloud vs Self-Hosted n8n (Hostinger KVM VPS)",
+      "vendors": {
+        "make": {
+          "name": "Make.com",
+          "sourceUrl": "https://www.make.com/en/pricing",
+          "unit": "credits",
+          "billingNote": "1 credit per module action including the trigger (routers and error handlers are free). Core caps at 300k credits/mo; Pro scales higher. Annual billing saves ~16%.",
+          "annualDiscountRatio": 0.84,
+          "tiers": [
+            {
+              "name": "Free",
+              "credits": 1000,
+              "monthly": 0,
+              "annual": 0
+            },
+            {
+              "name": "Core 10k",
+              "credits": 10000,
+              "monthly": 12,
+              "annual": 10.59
+            },
+            {
+              "name": "Core 20k",
+              "credits": 20000,
+              "monthly": 21,
+              "annual": 18.59
+            },
+            {
+              "name": "Core 40k",
+              "credits": 40000,
+              "monthly": 38,
+              "annual": 33.59
+            },
+            {
+              "name": "Core 80k",
+              "credits": 80000,
+              "monthly": 72,
+              "annual": 63.59
+            },
+            {
+              "name": "Core 150k",
+              "credits": 150000,
+              "monthly": 129,
+              "annual": 113.59
+            },
+            {
+              "name": "Core 300k",
+              "credits": 300000,
+              "monthly": 237,
+              "annual": 209
+            },
+            {
+              "name": "Pro 500k",
+              "credits": 500000,
+              "monthly": 533,
+              "annual": 450
+            },
+            {
+              "name": "Pro 1M",
+              "credits": 1000000,
+              "monthly": 950,
+              "annual": 800
+            }
+          ],
+          "overagePer10kMonthly": 12
+        },
+        "zapier": {
+          "name": "Zapier",
+          "sourceUrl": "https://zapier.com/pricing",
+          "unit": "tasks",
+          "billingNote": "1 task per successful action step (triggers, filters, and paths are free). Professional is 1 user; Team includes 25 seats. Monthly billing is 50% higher than annual.",
+          "tiers": [
+            {
+              "name": "Free",
+              "tasks": 100,
+              "monthly": 0,
+              "annual": 0
+            },
+            {
+              "name": "Professional 750",
+              "tasks": 750,
+              "monthly": 29.99,
+              "annual": 19.99
+            },
+            {
+              "name": "Professional 2k",
+              "tasks": 2000,
+              "monthly": 73.5,
+              "annual": 49
+            },
+            {
+              "name": "Professional 5k",
+              "tasks": 5000,
+              "monthly": 133.5,
+              "annual": 89
+            },
+            {
+              "name": "Professional 10k",
+              "tasks": 10000,
+              "monthly": 193.5,
+              "annual": 129
+            },
+            {
+              "name": "Professional 20k",
+              "tasks": 20000,
+              "monthly": 283.5,
+              "annual": 189
+            },
+            {
+              "name": "Professional 50k",
+              "tasks": 50000,
+              "monthly": 433.5,
+              "annual": 289
+            },
+            {
+              "name": "Professional 100k",
+              "tasks": 100000,
+              "monthly": 733.5,
+              "annual": 489
+            },
+            {
+              "name": "Professional 200k",
+              "tasks": 200000,
+              "monthly": 1198.5,
+              "annual": 799
+            },
+            {
+              "name": "Professional 500k",
+              "tasks": 500000,
+              "monthly": 2248.5,
+              "annual": 1499
+            },
+            {
+              "name": "Professional 2M",
+              "tasks": 2000000,
+              "monthly": 5099,
+              "annual": 3389
+            }
+          ]
+        },
+        "n8n_cloud": {
+          "name": "n8n Cloud",
+          "sourceUrl": "https://n8n.io/pricing/",
+          "unit": "executions",
+          "billingNote": "Billed per full workflow execution regardless of how many steps are inside. Unlimited users and workflows. Annual billing saves 17%.",
+          "tiers": [
+            {
+              "name": "Starter (2.5k execs)",
+              "executions": 2500,
+              "monthly": 24,
+              "annual": 20
+            },
+            {
+              "name": "Pro (10k execs)",
+              "executions": 10000,
+              "monthly": 60,
+              "annual": 50
+            },
+            {
+              "name": "Pro (50k execs)",
+              "executions": 50000,
+              "monthly": 144,
+              "annual": 120
+            },
+            {
+              "name": "Business (40k+ execs, SSO)",
+              "executions": 200000,
+              "monthly": 800,
+              "annual": 667
+            }
+          ]
+        },
+        "hostinger_vps": {
+          "name": "n8n Self-Hosted (Hostinger KVM VPS)",
+          "sourceUrl": "https://www.hostinger.com/vps-hosting",
+          "unit": "fixed VPS",
+          "billingNote": "Self-host n8n Community Edition via Docker with zero per-execution fees. Annual rate reflects promo term; monthly rate reflects standard renewal pricing.",
+          "tiers": [
+            {
+              "name": "KVM 1 (4GB RAM, 50GB NVMe)",
+              "maxExecutions": 25000,
+              "monthly": 19.49,
+              "annual": 6.49
+            },
+            {
+              "name": "KVM 2 (8GB RAM, 100GB NVMe)",
+              "maxExecutions": 100000,
+              "monthly": 24.49,
+              "annual": 8.99
+            },
+            {
+              "name": "KVM 4 (16GB RAM, 200GB NVMe)",
+              "maxExecutions": 500000,
+              "monthly": 42.99,
+              "annual": 12.99
+            },
+            {
+              "name": "KVM 8 (32GB RAM, 400GB NVMe)",
+              "maxExecutions": 2000000,
+              "monthly": 73.99,
+              "annual": 25.99
+            }
+          ]
+        }
+      }
+    },
+    "ai_voice_agents": {
+      "id": "ai_voice_agents",
+      "title": "AI Voice & Agent Pricing",
+      "subtitle": "Retell AI vs Vapi vs ElevenLabs vs Botpress",
+      "vendors": {
+        "retell": {
+          "name": "Retell AI",
+          "sourceUrl": "https://www.retellai.com/pricing",
+          "unit": "per-minute",
+          "billingNote": "Pay-as-you-go with $0 platform fee and 20 free concurrent calls. $0.055/min voice engine + LLM ($0.032–$0.064/min) + telephony/TTS = $0.105/min (Best Value) or $0.134/min (Balanced).",
+          "baseMonthly": 0,
+          "ratesPerMin": {
+            "budget": 0.105,
+            "balanced": 0.134,
+            "premium": 0.326
+          }
+        },
+        "vapi": {
+          "name": "Vapi",
+          "sourceUrl": "https://vapi.ai/pricing",
+          "unit": "per-minute + stack",
+          "billingNote": "$0.05/min Vapi hosting fee PLUS separate pass-through charges: Deepgram STT (~$0.01/min) + LLM (~$0.015–$0.045/min) + ElevenLabs TTS (~$0.02/min) + Twilio telephony (~$0.012/min). Core support plan adds $29/mo.",
+          "baseMonthly": 0,
+          "componentsPerMin": {
+            "hosting": 0.05,
+            "stt": 0.01,
+            "tts": 0.02,
+            "telephony": 0.012,
+            "llmBudget": 0.015,
+            "llmBalanced": 0.032,
+            "llmPremium": 0.065
+          }
+        },
+        "elevenlabs": {
+          "name": "ElevenLabs",
+          "sourceUrl": "https://elevenlabs.io/pricing",
+          "unit": "credits (chars/mins)",
+          "billingNote": "Credit-based tiers (annual saves 2 months / ~16.7%). Conversational AI & Flash/Turbo TTS average ~600 credits per minute of agent speech (~1,000 credits/min on flagship Multilingual v2).",
+          "creditsPerMinute": {
+            "budget": 500,
+            "balanced": 650,
+            "premium": 1000
+          },
+          "tiers": [
+            {
+              "name": "Free (10k credits)",
+              "credits": 10000,
+              "monthly": 0,
+              "annual": 0
+            },
+            {
+              "name": "Starter (30k credits)",
+              "credits": 30000,
+              "monthly": 6,
+              "annual": 5
+            },
+            {
+              "name": "Creator (121k credits)",
+              "credits": 121000,
+              "monthly": 22,
+              "annual": 18.33
+            },
+            {
+              "name": "Pro (600k credits)",
+              "credits": 600000,
+              "monthly": 99,
+              "annual": 82.5
+            },
+            {
+              "name": "Scale (1.8M credits)",
+              "credits": 1800000,
+              "monthly": 299,
+              "annual": 249.17
+            },
+            {
+              "name": "Business (6M credits)",
+              "credits": 6000000,
+              "monthly": 990,
+              "annual": 825
+            }
+          ],
+          "overagePer100kCredits": 18
+        },
+        "botpress": {
+          "name": "Botpress",
+          "sourceUrl": "https://botpress.com/pricing",
+          "unit": "conversations",
+          "billingNote": "Priced per conversation (chat or voice session, modelled using average call/chat length). Plus includes 250 convos + $25 AI spend ($0.65/extra convo); Team includes 1,500 convos + $150 AI spend ($0.50/extra convo). Annual saves 20%.",
+          "tiers": [
+            {
+              "name": "Free (100 convos)",
+              "convos": 100,
+              "monthly": 0,
+              "annual": 0,
+              "extraPerConvo": null
+            },
+            {
+              "name": "Plus (250 convos)",
+              "convos": 250,
+              "monthly": 187.5,
+              "annual": 150,
+              "extraPerConvo": 0.65
+            },
+            {
+              "name": "Team (1,500 convos)",
+              "convos": 1500,
+              "monthly": 937.5,
+              "annual": 750,
+              "extraPerConvo": 0.5
+            }
+          ]
+        }
+      }
+    },
+    "cloud_hosting": {
+      "id": "cloud_hosting",
+      "title": "Cloud & PaaS Hosting Pricing",
+      "subtitle": "Railway vs DigitalOcean vs Cloudways vs Render",
+      "vendors": {
+        "railway": {
+          "name": "Railway",
+          "sourceUrl": "https://railway.com/pricing",
+          "unit": "usage-based",
+          "billingNote": "True per-second usage billing: $10/GB-month RAM ($0.00000386/GB-sec), $20/vCPU-month ($0.00000772/vCPU-sec), and $0.05/GB egress. Hobby has $5/mo minimum (includes $5 usage); Pro has $20/mo minimum (includes $20 usage).",
+          "hobbyMin": 5,
+          "proMin": 20,
+          "ramPerGbMonth": 10,
+          "vcpuPerMonth": 20,
+          "egressPerGb": 0.05
+        },
+        "digitalocean": {
+          "name": "DigitalOcean Droplets",
+          "sourceUrl": "https://www.digitalocean.com/pricing/droplets",
+          "unit": "fixed VM",
+          "billingNote": "Per-second billed Basic Droplets with generous included outbound transfer (500 GB–6 TB) and $0.01/GB overage.",
+          "egressOveragePerGb": 0.01,
+          "tiers": [
+            {
+              "name": "Basic 512MB / 1 vCPU",
+              "ramGb": 0.5,
+              "vcpu": 1,
+              "transferGb": 500,
+              "monthly": 4
+            },
+            {
+              "name": "Basic 1GB / 1 vCPU",
+              "ramGb": 1,
+              "vcpu": 1,
+              "transferGb": 1000,
+              "monthly": 6
+            },
+            {
+              "name": "Basic 2GB / 1 vCPU",
+              "ramGb": 2,
+              "vcpu": 1,
+              "transferGb": 2000,
+              "monthly": 12
+            },
+            {
+              "name": "Basic 2GB / 2 vCPU",
+              "ramGb": 2,
+              "vcpu": 2,
+              "transferGb": 3000,
+              "monthly": 18
+            },
+            {
+              "name": "Basic 4GB / 2 vCPU",
+              "ramGb": 4,
+              "vcpu": 2,
+              "transferGb": 4000,
+              "monthly": 24
+            },
+            {
+              "name": "Basic 8GB / 4 vCPU",
+              "ramGb": 8,
+              "vcpu": 4,
+              "transferGb": 5000,
+              "monthly": 48
+            },
+            {
+              "name": "Basic 16GB / 8 vCPU",
+              "ramGb": 16,
+              "vcpu": 8,
+              "transferGb": 6000,
+              "monthly": 96
+            }
+          ]
+        },
+        "cloudways": {
+          "name": "Cloudways Managed",
+          "sourceUrl": "https://www.cloudways.com/en/pricing.php",
+          "unit": "managed server",
+          "billingNote": "Fully managed cloud hosting with 24/7 support, DDoS/malware protection, automated backups, and 3–6 TB server bandwidth included.",
+          "egressOveragePerGb": 0.02,
+          "tiers": [
+            {
+              "name": "Starter (2GB RAM / 2 vCPU)",
+              "ramGb": 2,
+              "vcpu": 2,
+              "transferGb": 3000,
+              "monthly": 20
+            },
+            {
+              "name": "Professional (4GB RAM / 2 vCPU)",
+              "ramGb": 4,
+              "vcpu": 2,
+              "transferGb": 4000,
+              "monthly": 30
+            },
+            {
+              "name": "Growth (8GB RAM / 4 vCPU)",
+              "ramGb": 8,
+              "vcpu": 4,
+              "transferGb": 5000,
+              "monthly": 50
+            },
+            {
+              "name": "Scale (16GB RAM / 8 vCPU)",
+              "ramGb": 16,
+              "vcpu": 8,
+              "transferGb": 6000,
+              "monthly": 100
+            },
+            {
+              "name": "Plus (32GB RAM / 8 vCPU)",
+              "ramGb": 32,
+              "vcpu": 8,
+              "transferGb": 7000,
+              "monthly": 150
+            }
+          ]
+        },
+        "render": {
+          "name": "Render",
+          "sourceUrl": "https://render.com/pricing",
+          "unit": "workspace + instance",
+          "billingNote": "Updated Aug 2026 pricing: Hobby ($0/mo, 5 GB bandwidth) or Pro ($25/mo, 25 GB bandwidth) + fixed instance compute + $0.15/GB bandwidth overage.",
+          "hobbyFee": 0,
+          "hobbyBandwidthGb": 5,
+          "proFee": 25,
+          "proBandwidthGb": 25,
+          "egressOveragePerGb": 0.15,
+          "tiers": [
+            {
+              "name": "0.5c-512mb",
+              "ramGb": 0.5,
+              "vcpu": 0.5,
+              "monthly": 7
+            },
+            {
+              "name": "1c-2g",
+              "ramGb": 2,
+              "vcpu": 1,
+              "monthly": 25
+            },
+            {
+              "name": "2c-4g",
+              "ramGb": 4,
+              "vcpu": 2,
+              "monthly": 85
+            },
+            {
+              "name": "2c-8g",
+              "ramGb": 8,
+              "vcpu": 2,
+              "monthly": 135
+            },
+            {
+              "name": "4c-8g",
+              "ramGb": 8,
+              "vcpu": 4,
+              "monthly": 175
+            },
+            {
+              "name": "4c-16g",
+              "ramGb": 16,
+              "vcpu": 4,
+              "monthly": 225
+            }
+          ]
+        }
+      }
+    }
+  }
+}

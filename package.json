@@ -1,0 +1,11 @@
+{
+  "name": "billmystack",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Free interactive AI, automation, and cloud pricing calculators with live-verified 2026 pricing.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test-site.mjs"
+  }
+}
