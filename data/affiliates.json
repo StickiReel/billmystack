@@ -1,102 +1,89 @@
 {
   "meta": {
-    "updatedAt": "2026-12-23",
-    "note": "Replace url values with approved affiliate links once live. All outbound links automatically carry rel='sponsored noopener noreferrer' when isAffiliate is true."
+    "updatedAt": "2026-12-23"
   },
   "vendors": {
     "make": {
       "name": "Make.com",
-      "url": "https://www.make.com/en/pricing?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "Try Make.com Free",
-      "badge": "35% partner-ready",
+      "url": "https://www.make.com/en/pricing",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": false
     },
     "zapier": {
       "name": "Zapier",
-      "url": "https://zapier.com/pricing?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "View Zapier Plans",
-      "badge": "Price Anchor",
+      "url": "https://zapier.com/pricing",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": true
     },
     "n8n_cloud": {
       "name": "n8n Cloud",
-      "url": "https://n8n.io/pricing/?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "Start n8n Cloud",
-      "badge": "30% partner-ready",
+      "url": "https://n8n.io/pricing/",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": false
     },
     "hostinger_vps": {
-      "name": "Hostinger KVM VPS (n8n)",
-      "url": "https://www.hostinger.com/vps-hosting?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "Deploy n8n on Hostinger VPS",
-      "badge": "40% partner-ready",
+      "name": "Hostinger KVM VPS",
+      "url": "https://www.hostinger.com/vps-hosting",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": false
     },
     "elevenlabs": {
       "name": "ElevenLabs",
-      "url": "https://elevenlabs.io/pricing?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "Start with ElevenLabs",
-      "badge": "22% partner-ready",
+      "url": "https://elevenlabs.io/pricing",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": false
     },
     "botpress": {
       "name": "Botpress",
-      "url": "https://botpress.com/pricing?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "Build on Botpress",
-      "badge": "30% partner-ready",
+      "url": "https://botpress.com/pricing",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": false
     },
     "retell": {
       "name": "Retell AI",
-      "url": "https://www.retellai.com/pricing?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "Try Retell AI",
-      "badge": "15% partner-ready",
+      "url": "https://www.retellai.com/pricing",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": false
     },
     "vapi": {
       "name": "Vapi",
-      "url": "https://vapi.ai/pricing?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "View Vapi Pricing",
-      "badge": "Price Anchor",
+      "url": "https://vapi.ai/pricing",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": true
     },
     "railway": {
       "name": "Railway",
-      "url": "https://railway.com/pricing?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "Deploy on Railway",
-      "badge": "15% partner-ready",
+      "url": "https://railway.com/pricing",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": false
     },
     "digitalocean": {
       "name": "DigitalOcean",
-      "url": "https://www.digitalocean.com/pricing/droplets?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "Launch on DigitalOcean",
-      "badge": "10% partner-ready",
+      "url": "https://www.digitalocean.com/pricing/droplets",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": false
     },
     "cloudways": {
-      "name": "Cloudways",
-      "url": "https://www.cloudways.com/en/pricing.php?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "Start Cloudways Managed",
-      "badge": "Managed partner-ready",
+      "name": "Cloudways Velocity",
+      "url": "https://www.cloudways.com/en/pricing.php",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": false
     },
     "render": {
       "name": "Render",
-      "url": "https://render.com/pricing?utm_source=billmystack&utm_medium=calculator&utm_campaign=mvp",
-      "cta": "View Render Plans",
-      "badge": "Price Anchor",
+      "url": "https://render.com/pricing",
+      "cta": "Official Pricing",
       "isAffiliate": false,
       "isAnchor": true
     }

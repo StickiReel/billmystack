@@ -1,323 +1,831 @@
-// 24 pre-rendered high-intent long-tail SEO scenario pages (8 per calculator)
+// 24 pre-rendered high-intent comparison pages (8 per calculator).
+// Every dollar figure in lead() and faqs() is computed dynamically from calculators-engine.mjs
+// so prose and live tables can never drift from data/pricing-2026.json.
+
+import { fmtUsd, fmtEur } from "./calculators-engine.mjs";
+
+function byId(out, id) {
+  return out.results.find(r => r.id === id);
+}
+
+function n8nLabel(r) {
+  return `${fmtEur(r.eurCost)}/mo (~${fmtUsd(r.monthlyCost)}/mo at ECB ${r.fxRate})`;
+}
 
 export const SCENARIOS = [
   // ================= AUTOMATION (8) =================
   {
     slug: "make-vs-zapier-10k-tasks",
     calculator: "automation",
-    title: "Make vs Zapier at 10,000 Tasks/Month (2026 Cost Breakdown)",
-    metaDesc: "Exact Dec 2026 cost comparison of Make.com vs Zapier vs n8n at 10,000 tasks per month. Includes Make credits vs Zapier tasks math and live calculator.",
+    title: "Make vs Zapier at 10,000 Tasks/Month (2026 Real Cost)",
+    metaDesc: "Live-verified Dec 2026 cost comparison of Make.com vs Zapier vs n8n at 10,000 tasks/month, including Make credits vs Zapier tasks and EUR/USD math.",
     h1: "Make vs Zapier at 10,000 Tasks/Month",
-    lead: "At 10,000 monthly tasks (5-step workflows), Zapier jumps to its $129/mo annual tier ($193.50 monthly), while Make.com handles the equivalent 12,000 credits for $18.59/mo annual ($21/mo monthly) — an 85% saving.",
     params: { tasks: 10000, steps: 5, billing: "annual" },
-    faqs: [
-      { q: "How many Make credits equal 10,000 Zapier tasks?", a: "Make counts the trigger as 1 credit whereas Zapier triggers are free. For a 5-action workflow running 2,000 times (10,000 Zapier tasks), Make uses 2,000 × 6 = 12,000 credits, which sits in Make's Core 20k tier." },
-      { q: "Is Make cheaper than Zapier on monthly billing too?", a: "Yes. On monthly billing at 10,000 tasks, Make Core 20k is $21/mo compared to Zapier Professional 10k at $193.50/mo." },
-      { q: "When is n8n Cloud better than Make at 10k tasks?", a: "If your workflows have 5+ steps, 10,000 tasks is only 2,000 full workflow executions — fitting neatly inside n8n Cloud Starter ($20/mo annual) with unlimited steps per run." }
-    ]
+    whoShouldNotSwitch: "Stay on Zapier only if you rely on a niche integration Make or n8n lacks, and skip self-hosted n8n if nobody on your team wants to maintain a Linux server.",
+    lead(out) {
+      const zap = byId(out, "zapier");
+      const make = byId(out, "make");
+      const n8n = byId(out, "n8n_cloud");
+      const save = fmtUsd(zap.monthlyCost - make.monthlyCost);
+      const saveYr = fmtUsd((zap.monthlyCost - make.monthlyCost) * 12);
+      return `At 10,000 monthly action tasks (5-step workflows, billed annually), Zapier (${zap.tierName}) costs ${fmtUsd(zap.monthlyCost)}/mo for 1 user seat, while Make.com (${make.tierName}) handles the equivalent ${out.derived.makeCredits.toLocaleString()} credits for ${fmtUsd(make.monthlyCost)}/mo — saving ${save}/mo (${saveYr}/yr). n8n Cloud ${n8n.tierName} runs all ${out.derived.n8nExecutions.toLocaleString()} workflows for ${n8nLabel(n8n)}.`;
+    },
+    faqs(out) {
+      const zap = byId(out, "zapier");
+      const make = byId(out, "make");
+      const n8n = byId(out, "n8n_cloud");
+      const vps = byId(out, "hostinger_vps");
+      return [
+        {
+          q: "How many Make credits equal 10,000 Zapier tasks?",
+          a: `Make counts the trigger as 1 credit whereas Zapier triggers are free. For a 5-action workflow running ${out.derived.runsPerMonth.toLocaleString()} times (10,000 Zapier tasks), Make uses ${out.derived.runsPerMonth.toLocaleString()} × 6 = ${out.derived.makeCredits.toLocaleString()} credits, landing on ${make.tierName} at ${fmtUsd(make.monthlyCost)}/mo annual.`
+        },
+        {
+          q: "When does n8n Cloud beat Make at 10,000 tasks?",
+          a: `Because n8n bills once per full workflow run regardless of step count, 10,000 tasks across 5-step workflows is only ${out.derived.n8nExecutions.toLocaleString()} executions — fitting inside ${n8n.tierName} at ${n8nLabel(n8n)} with unlimited users.`
+        },
+        {
+          q: "Should a small business self-host n8n at 10k tasks?",
+          a: `Self-hosting n8n on Hostinger KVM 1 costs ${fmtUsd(vps.monthlyCost)}/mo on a 24-month upfront intro promo ($19.49/mo standard monthly list), but only makes sense if you are comfortable managing Linux patches, Docker, SSL, and backups yourself.`
+        }
+      ];
+    }
   },
   {
     slug: "make-vs-zapier-50k-tasks",
     calculator: "automation",
     title: "Make vs Zapier at 50,000 Tasks/Month (2026 Real Cost)",
-    metaDesc: "Compare Make.com, Zapier, n8n Cloud, and self-hosted n8n at 50,000 tasks/month with verified Dec 2026 pricing and interactive savings breakdown.",
+    metaDesc: "Exact Dec 2026 cost comparison of Make.com, Zapier, n8n Cloud (EUR/USD), and self-hosted n8n at 50,000 monthly tasks.",
     h1: "Make vs Zapier at 50,000 Tasks/Month",
-    lead: "At 50,000 tasks/month, Zapier Professional costs $289/mo billed annually ($433.50 monthly). Make Core 80k covers the equivalent 60,000 credits for $63.59/mo annual, and n8n Cloud Pro covers 10,000 executions for $50/mo.",
     params: { tasks: 50000, steps: 5, billing: "annual" },
-    faqs: [
-      { q: "Why does Zapier get so expensive at 50,000 tasks?", a: "Zapier bills every action step individually. Even with annual discounts, 50,000 tasks costs $289/mo on Professional and $399/mo on Team." },
-      { q: "Does n8n Cloud beat Make at 50,000 tasks?", a: "When workflows average 5 or more steps, yes: 50,000 tasks equals 10,000 workflow executions, which fits n8n Cloud Pro ($50/mo annual) vs Make Core 80k ($63.59/mo annual)." },
-      { q: "How much does self-hosting n8n cost for 50k tasks?", a: "A Hostinger KVM 1 VPS (4 GB RAM, 50 GB NVMe) runs 10,000+ monthly n8n executions comfortably for $6.49/mo on an annual term ($19.49/mo standard renewal)." }
-    ]
+    whoShouldNotSwitch: "Don't pick self-hosted n8n ($6.49/mo 24-mo promo) if you don't want DIY Linux maintenance—managed n8n Cloud or Make.com is the practical sweet spot for most teams.",
+    lead(out) {
+      const zap = byId(out, "zapier");
+      const make = byId(out, "make");
+      const n8n = byId(out, "n8n_cloud");
+      return `At 50,000 monthly tasks (10,000 five-step workflows, billed annually), Zapier (${zap.tierName}) hits ${fmtUsd(zap.monthlyCost)}/mo (${fmtUsd(zap.monthlyCost * 12)}/yr) for 1 seat. Make.com (${make.tierName}) covers ${out.derived.makeCredits.toLocaleString()} credits for ${fmtUsd(make.monthlyCost)}/mo, while n8n Cloud ${n8n.tierName} runs all 10,000 full executions for ${n8nLabel(n8n)} — saving ${fmtUsd(zap.monthlyCost - n8n.monthlyCost)}/mo vs Zapier.`;
+    },
+    faqs(out) {
+      const zap = byId(out, "zapier");
+      const make = byId(out, "make");
+      const n8n = byId(out, "n8n_cloud");
+      const vps = byId(out, "hostinger_vps");
+      return [
+        {
+          q: "How much do I actually save switching from Zapier to Make or n8n at 50k tasks?",
+          a: `On annual billing, Make.com saves ${fmtUsd(zap.monthlyCost - make.monthlyCost)}/mo (${fmtUsd((zap.monthlyCost - make.monthlyCost) * 12)}/yr) vs Zapier, and managed n8n Cloud saves ${fmtUsd(zap.monthlyCost - n8n.monthlyCost)}/mo (${fmtUsd((zap.monthlyCost - n8n.monthlyCost) * 12)}/yr).`
+        },
+        {
+          q: "Why does n8n Cloud show both Euros and Dollars?",
+          a: `n8n bills officially in EUR (${fmtEur(n8n.eurCost)}/mo here). We convert to USD using our dated ECB rate (${n8n.fxRate}) so you can compare invoices apples-to-apples.`
+        },
+        {
+          q: "What is the catch with Hostinger's $6.49/mo VPS price?",
+          a: `${fmtUsd(vps.monthlyCost)}/mo requires a 24-month upfront intro commitment (standard monthly list is $19.49/mo), and you own Docker updates, SSL, security patches, and backups.`
+        }
+      ];
+    }
   },
   {
     slug: "make-vs-zapier-200k-tasks",
     calculator: "automation",
-    title: "Make vs Zapier at 200,000 Tasks/Month (2026 Enterprise Math)",
-    metaDesc: "Live Dec 2026 pricing breakdown for 200,000 tasks/month across Zapier, Make.com, n8n Cloud, and self-hosted n8n on KVM VPS.",
+    title: "Make vs Zapier at 200,000 Tasks/Month (2026 Real Cost)",
+    metaDesc: "Compare Make.com, Zapier, n8n Cloud, and self-hosted n8n at 200,000 monthly tasks with live Dec 2026 verified tiers.",
     h1: "Make vs Zapier at 200,000 Tasks/Month",
-    lead: "At 200,000 tasks/month, Zapier Professional hits $799/mo billed annually ($1,198.50 monthly). Make Core 300k drops that to $209/mo, n8n Cloud Pro 50k drops it to $120/mo, and self-hosted n8n on KVM 2 is under $10/mo.",
     params: { tasks: 200000, steps: 5, billing: "annual" },
-    faqs: [
-      { q: "Does Make Core cover 200,000 tasks/month?", a: "Yes — for 5-step workflows, 200,000 tasks equals 240,000 Make credits, which fits under Make Core's 300,000-credit cap ($209/mo annual). Above 300k credits you must upgrade to Make Pro." },
-      { q: "How much can a company save leaving Zapier at 200k tasks?", a: "Switching to Make saves $590/mo ($7,080/yr). Switching to n8n Cloud Pro saves $679/mo ($8,148/yr)." }
-    ]
+    whoShouldNotSwitch: "At 200k tasks/mo, staying on Zapier rarely makes financial sense unless enterprise compliance or legacy Zaps lock you in—budget for managed n8n Cloud or a dedicated DevOps-maintained VPS.",
+    lead(out) {
+      const zap = byId(out, "zapier");
+      const make = byId(out, "make");
+      const n8n = byId(out, "n8n_cloud");
+      const vps = byId(out, "hostinger_vps");
+      return `At 200,000 monthly tasks (40,000 five-step workflows, annual billing), Zapier climbs to ${fmtUsd(zap.monthlyCost)}/mo (${fmtUsd(zap.monthlyCost * 12)}/yr). Make.com (${make.tierName}) costs ${fmtUsd(make.monthlyCost)}/mo, managed n8n Cloud ${n8n.tierName} runs ${n8nLabel(n8n)}, and self-hosted n8n on Hostinger KVM 2 runs ${fmtUsd(vps.monthlyCost)}/mo on a 24-month upfront promo ($24.49/mo monthly).`;
+    },
+    faqs(out) {
+      const zap = byId(out, "zapier");
+      const make = byId(out, "make");
+      const n8n = byId(out, "n8n_cloud");
+      return [
+        {
+          q: "Why does n8n Cloud win so decisively at 200,000 tasks?",
+          a: `At 5 steps per workflow, 200,000 tasks is ${out.derived.n8nExecutions.toLocaleString()} executions — fitting inside ${n8n.tierName} at ${n8nLabel(n8n)}, saving ${fmtUsd(zap.monthlyCost - n8n.monthlyCost)}/mo vs Zapier and ${fmtUsd(make.monthlyCost - n8n.monthlyCost)}/mo vs Make.`
+        },
+        {
+          q: "Does Make.com Core still cover 200k tasks?",
+          a: `Yes, at 5 steps per workflow Make needs ${out.derived.makeCredits.toLocaleString()} credits, which fits inside ${make.tierName} (${fmtUsd(make.monthlyCost)}/mo annual). Shorter 2-step workflows would push Make past 300k credits into Pro.`
+        },
+        {
+          q: "How much RAM do I need to self-host 40,000 n8n executions/month?",
+          a: `An 8 GB RAM / 100 GB NVMe VPS (like Hostinger KVM 2) comfortably handles 40,000 monthly executions with Postgres and Redis queue mode if configured properly.`
+        }
+      ];
+    }
   },
   {
     slug: "make-credits-vs-operations-explained",
     calculator: "automation",
-    title: "Make.com Credits vs Operations Explained (2026 Pricing Guide)",
-    metaDesc: "How Make.com credits work in 2026 vs legacy operations and Zapier tasks. Interactive calculator for module counts, triggers, routers, and Core caps.",
-    h1: "Make.com Credits vs Operations Explained (2026)",
-    lead: "Make replaced 'operations' with 'credits' in its unified billing model: every standard module action (including triggers and webhooks) costs 1 credit, routers and error handlers cost 0 credits, and native AI modules consume dynamic token-based credits.",
+    title: "Make.com Credits vs Zapier Tasks Explained (2026 Math)",
+    metaDesc: "Plain-English guide and live calculator showing how Make.com credits compare to Zapier tasks and n8n workflow executions in 2026.",
+    h1: "Make.com Credits vs Zapier Tasks Explained",
     params: { tasks: 40000, steps: 4, billing: "annual" },
-    faqs: [
-      { q: "Do routers and error handlers cost Make credits?", a: "No. Make's official 2026 pricing FAQ confirms routers and error handlers (Rollback, Break, Resume, Commit, Ignore) use 0 credits." },
-      { q: "Why does Make use more credits than Zapier tasks for the same workflow?", a: "Make counts the trigger check as 1 credit, whereas Zapier triggers are free. Even so, Make's per-credit price is roughly 70–85% cheaper than Zapier's per-task price." }
-    ]
+    whoShouldNotSwitch: "Watch out on Make if your scenarios use frequent polling triggers—every trigger check that fires uses 1 credit even when only a single record moves.",
+    lead(out) {
+      const zap = byId(out, "zapier");
+      const make = byId(out, "make");
+      const n8n = byId(out, "n8n_cloud");
+      return `Make.com bills 1 credit per module action including the trigger, whereas Zapier triggers are free. At 40,000 four-step action tasks (${out.derived.runsPerMonth.toLocaleString()} runs), Make uses ${out.derived.makeCredits.toLocaleString()} credits (${fmtUsd(make.monthlyCost)}/mo on ${make.tierName}) vs Zapier's ${fmtUsd(zap.monthlyCost)}/mo (${zap.tierName}) and n8n Cloud's ${n8nLabel(n8n)}.`;
+    },
+    faqs(out) {
+      const make = byId(out, "make");
+      const zap = byId(out, "zapier");
+      return [
+        {
+          q: "What is the exact formula to convert Zapier tasks to Make credits?",
+          a: `Divide your monthly Zapier tasks by your average action steps per workflow to get runs, then multiply by (steps + 1) because Make counts the trigger. Here: ${out.derived.runsPerMonth.toLocaleString()} runs × 5 modules = ${out.derived.makeCredits.toLocaleString()} credits.`
+        },
+        {
+          q: "Are routers and filters free on Make and Zapier?",
+          a: `Yes. Make routers and error handlers cost 0 credits, and Zapier filters and paths cost 0 tasks.`
+        },
+        {
+          q: "Even with triggers counted, is Make still cheaper than Zapier?",
+          a: `At 40,000 tasks, Make (${fmtUsd(make.monthlyCost)}/mo) still undercuts Zapier (${fmtUsd(zap.monthlyCost)}/mo) by ${fmtUsd(zap.monthlyCost - make.monthlyCost)}/mo.`
+        }
+      ];
+    }
   },
   {
     slug: "n8n-cloud-vs-self-hosted-vps",
     calculator: "automation",
-    title: "n8n Cloud vs Self-Hosted VPS Cost Calculator (2026)",
-    metaDesc: "Compare n8n Cloud Starter & Pro against self-hosting n8n Community Edition on a Hostinger KVM VPS in Dec 2026. Exact break-even and execution math.",
-    h1: "n8n Cloud vs Self-Hosted VPS Cost (2026)",
-    lead: "n8n Cloud charges $20/mo (2,500 executions) or $50/mo (10,000 executions) billed annually. Self-hosting n8n Community Edition via Docker on a $6.49–$8.99/mo KVM VPS removes execution caps completely — saving $40–$110+/mo once you pass 2,500 runs.",
+    title: "n8n Cloud vs Self-Hosted VPS Cost (2026 Breakdown)",
+    metaDesc: "Compare managed n8n Cloud (EUR/USD) against self-hosting n8n on a Hostinger KVM VPS—real costs, 24-month promo rules, and DIY maintenance trade-offs.",
+    h1: "n8n Cloud vs Self-Hosted VPS (2026)",
     params: { tasks: 75000, steps: 6, billing: "annual" },
-    faqs: [
-      { q: "Is self-hosted n8n really free of execution limits?", a: "Yes. n8n Community Edition has no per-execution billing; you are only limited by your VPS RAM, CPU, and database I/O." },
-      { q: "When is n8n Cloud worth paying for instead of a VPS?", a: "Choose n8n Cloud if you want zero Docker/SSL maintenance, managed backups, SOC 2 compliance, or built-in shared projects without managing updates." }
-    ]
+    whoShouldNotSwitch: "Stay on managed n8n Cloud if you don't want to own Linux security patches, SSL renewals, Docker upgrades, and off-server backups—your engineering time is worth more than the difference.",
+    lead(out) {
+      const n8n = byId(out, "n8n_cloud");
+      const vps = byId(out, "hostinger_vps");
+      return `At 75,000 monthly tasks across 6-step workflows (${out.derived.n8nExecutions.toLocaleString()} executions), managed n8n Cloud ${n8n.tierName} costs ${n8nLabel(n8n)}. Self-hosting n8n via Docker on ${vps.tierName} costs ${fmtUsd(vps.monthlyCost)}/mo on a 24-month upfront intro promo ($19.49/mo standard monthly list) — saving ${fmtUsd(n8n.monthlyCost - vps.monthlyCost)}/mo in exchange for DIY server management.`;
+    },
+    faqs(out) {
+      const n8n = byId(out, "n8n_cloud");
+      const vps = byId(out, "hostinger_vps");
+      return [
+        {
+          q: "What do I actually pay for with n8n Cloud vs a VPS?",
+          a: `n8n Cloud (${n8nLabel(n8n)}) handles hosting, zero-downtime upgrades, SSL, backups, and managed infrastructure. A VPS (${fmtUsd(vps.monthlyCost)}/mo promo) gives you raw Linux compute with zero per-execution limits, but you manage everything.`
+        },
+        {
+          q: "Does self-hosted n8n have any execution limit?",
+          a: `No artificial execution cap—you are only bounded by your VPS RAM, CPU, and database tuning.`
+        },
+        {
+          q: "What happens when Hostinger's 24-month promo ends?",
+          a: `Hostinger's $6.49/mo KVM 1 rate is an introductory 24-month upfront offer; standard month-to-month list pricing is $19.49/mo (still far below high-volume SaaS tiers).`
+        }
+      ];
+    }
   },
   {
     slug: "zapier-vs-n8n-small-agency",
     calculator: "automation",
-    title: "Zapier vs n8n Cost for a Small Automation Agency (2026)",
-    metaDesc: "Small agency cost comparison: running 15-step client workflows on Zapier vs Make vs n8n Cloud vs self-hosted n8n in Dec 2026.",
-    h1: "Zapier vs n8n for a Small Agency (Complex Workflows)",
-    lead: "Agencies typically build 8–12 step workflows with webhooks, enrichment, and CRM syncs. Because n8n bills per full execution instead of per step, a 10-step workflow running 5,000 times costs $50/mo on n8n Cloud vs $289/mo on Zapier.",
+    title: "Zapier vs n8n for a Small Agency (2026 Cost Comparison)",
+    metaDesc: "How much a small agency running 10-step client workflows saves moving from Zapier to n8n Cloud or Make in 2026.",
+    h1: "Zapier vs n8n for a Small Agency",
     params: { tasks: 50000, steps: 10, billing: "annual" },
-    faqs: [
-      { q: "Why do complex workflows favour n8n over Zapier and Make?", a: "A 10-step workflow uses 10 Zapier tasks and 11 Make credits per run, but only 1 execution on n8n — giving n8n a 10× structural billing advantage on deep pipelines." },
-      { q: "Can agencies host multiple clients on one n8n VPS?", a: "Yes, though isolate sensitive client data on separate Docker containers or dedicated KVM 1 instances ($6.49/mo each) for clean billing and security." }
-    ]
+    whoShouldNotSwitch: "Keep Zapier only for client accounts that insist on editing simple Zaps inside their own existing Zapier workspace.",
+    lead(out) {
+      const zap = byId(out, "zapier");
+      const n8n = byId(out, "n8n_cloud");
+      const make = byId(out, "make");
+      return `Agencies with long 10-step client workflows get hit hardest by per-task pricing. At 50,000 tasks (${out.derived.n8nExecutions.toLocaleString()} runs), Zapier (${zap.tierName}) costs ${fmtUsd(zap.monthlyCost)}/mo for 1 seat, while n8n Cloud ${n8n.tierName} handles the exact same workload for ${n8nLabel(n8n)} with unlimited seats — saving ${fmtUsd(zap.monthlyCost - n8n.monthlyCost)}/mo. Make.com lands at ${fmtUsd(make.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const zap = byId(out, "zapier");
+      const n8n = byId(out, "n8n_cloud");
+      return [
+        {
+          q: "Why do 10-step agency workflows favour n8n so heavily?",
+          a: `Zapier charges 10 tasks per run; n8n charges 1 execution per run. That compresses 50,000 tasks into just ${out.derived.n8nExecutions.toLocaleString()} executions on ${n8n.tierName} (${n8nLabel(n8n)}).`
+        },
+        {
+          q: "How do team seats compare between Zapier and n8n Cloud?",
+          a: `Zapier Professional (${fmtUsd(zap.monthlyCost)}/mo here) includes only 1 user seat (Team plans cost more), whereas n8n Cloud includes unlimited users on every plan.`
+        },
+        {
+          q: "Can an agency run multiple client workflows on one n8n instance?",
+          a: `Yes, n8n Cloud Pro includes shared projects and unlimited active workflows, making client separation straightforward.`
+        }
+      ];
+    }
   },
   {
     slug: "make-vs-n8n-high-volume",
     calculator: "automation",
-    title: "Make vs n8n at High Volume (150,000+ Tasks/Month in 2026)",
-    metaDesc: "Compare Make.com Core/Pro tiers vs n8n Cloud and self-hosted KVM VPS at 150,000+ monthly tasks. Verified Dec 2026 pricing.",
-    h1: "Make vs n8n at High Volume (150k+ Tasks/Mo)",
-    lead: "Once you pass 150,000 tasks/month, Make approaches its 300k Core cap ($209/mo) before jumping to Make Pro ($450/mo). At this scale, n8n Cloud Pro ($120/mo) or a dedicated KVM 2/4 VPS ($8.99–$12.99/mo) delivers massive margin gains.",
+    title: "Make vs n8n at High Volume: 150,000 Tasks/Month (2026)",
+    metaDesc: "Exact Dec 2026 crossover math for Make.com vs n8n Cloud vs self-hosted n8n at 150,000 monthly tasks.",
+    h1: "Make vs n8n at 150,000 Tasks/Month",
     params: { tasks: 150000, steps: 6, billing: "annual" },
-    faqs: [
-      { q: "What happens when you exceed Make Core's 300,000 credit cap?", a: "Core tops out at 300,000 credits/month ($209/mo annual). Higher volumes require Make Pro (500k credits starts at $450/mo annual)." },
-      { q: "How much RAM does self-hosted n8n need for 25,000+ monthly executions?", a: "8 GB RAM (Hostinger KVM 2 at $8.99/mo annual) handles 25k–100k monthly executions smoothly with Postgres + Redis queue mode." }
-    ]
+    whoShouldNotSwitch: "Stay on Make.com if non-technical ops staff build and debug scenarios visually every day and don't want n8n's more developer-oriented editor.",
+    lead(out) {
+      const make = byId(out, "make");
+      const n8n = byId(out, "n8n_cloud");
+      const vps = byId(out, "hostinger_vps");
+      return `At 150,000 monthly tasks across 6-step workflows (${out.derived.runsPerMonth.toLocaleString()} runs, annual billing), Make.com (${make.tierName}) requires ${out.derived.makeCredits.toLocaleString()} credits at ${fmtUsd(make.monthlyCost)}/mo. Managed n8n Cloud ${n8n.tierName} costs ${n8nLabel(n8n)}, and self-hosted n8n on Hostinger KVM 1 runs ${fmtUsd(vps.monthlyCost)}/mo on a 24-month promo ($19.49/mo monthly).`;
+    },
+    faqs(out) {
+      const make = byId(out, "make");
+      const n8n = byId(out, "n8n_cloud");
+      return [
+        {
+          q: "Which is cheaper at 150k tasks: Make or n8n Cloud?",
+          a: `At 6 steps per workflow, n8n Cloud (${n8nLabel(n8n)}) undercuts Make.com (${fmtUsd(make.monthlyCost)}/mo) by ${fmtUsd(make.monthlyCost - n8n.monthlyCost)}/mo.`
+        },
+        {
+          q: "What if my workflows only have 1 or 2 steps?",
+          a: `Move the 'Avg. Action Steps' slider to 2 below: shorter workflows mean far more executions for the same task count, narrowing or flipping n8n Cloud's lead over Make.`
+        },
+        {
+          q: "When is self-hosting n8n worth the effort?",
+          a: `Once your team already manages Docker/Linux servers and runs 25,000+ monthly executions, self-hosting removes per-execution ceilings entirely.`
+        }
+      ];
+    }
   },
   {
     slug: "cheapest-zapier-alternative-50k-tasks",
     calculator: "automation",
-    title: "Cheapest Zapier Alternative for 50,000 Tasks/Month (2026)",
-    metaDesc: "Ranked Dec 2026 cost comparison of the cheapest Zapier alternatives at 50k tasks/month: self-hosted n8n, n8n Cloud, and Make.com.",
-    h1: "Cheapest Zapier Alternative at 50,000 Tasks/Mo",
-    lead: "Zapier charges $433.50/mo billed monthly ($289/mo annual) for 50,000 tasks. Here is the exact 2026 ranking of verified alternatives that cut that bill by 78% to 97%.",
+    title: "Cheapest Zapier Alternative at 50k Tasks (Monthly Billing, 2026)",
+    metaDesc: "Compare monthly (no annual lock-in) prices for Zapier, Make.com, n8n Cloud, and self-hosted n8n at 50,000 tasks/month.",
+    h1: "Cheapest Zapier Alternative at 50k Tasks (Monthly)",
     params: { tasks: 50000, steps: 5, billing: "monthly" },
-    faqs: [
-      { q: "What is the cheapest managed Zapier alternative at 50k tasks?", a: "On monthly billing with 5-step workflows, n8n Cloud Pro is $60/mo and Make Core 80k is $72/mo — both saving over $360/mo compared to Zapier's $433.50/mo monthly rate." },
-      { q: "What is the absolute cheapest option overall?", a: "Self-hosting n8n on Hostinger KVM 1 ($6.49/mo annual promo or $19.49/mo monthly) cuts your Zapier bill by over 95%." }
-    ]
+    whoShouldNotSwitch: "If you refuse annual lock-in AND don't want to manage a Linux server, compare managed n8n Cloud and Make.com monthly—not the DIY VPS.",
+    lead(out) {
+      const zap = byId(out, "zapier");
+      const make = byId(out, "make");
+      const n8n = byId(out, "n8n_cloud");
+      const vps = byId(out, "hostinger_vps");
+      return `Zapier charges a ~50% premium on monthly billing: 50,000 tasks jumps to ${fmtUsd(zap.monthlyCost)}/mo (${zap.tierName}). Without any annual lock-in, n8n Cloud ${n8n.tierName} costs ${n8nLabel(n8n)}, Make.com (${make.tierName}) costs ${fmtUsd(make.monthlyCost)}/mo, and Hostinger KVM 1 month-to-month is ${fmtUsd(vps.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const zap = byId(out, "zapier");
+      const n8n = byId(out, "n8n_cloud");
+      const make = byId(out, "make");
+      return [
+        {
+          q: "Why is Zapier so expensive on monthly billing?",
+          a: `Zapier's monthly rate is roughly 50% above its annual rate—pushing 50k tasks to ${fmtUsd(zap.monthlyCost)}/mo vs $289/mo annual.`
+        },
+        {
+          q: "Which managed alternative is cheapest month-to-month?",
+          a: `At 5-step workflows, n8n Cloud (${n8nLabel(n8n)}) edges out Make.com (${fmtUsd(make.monthlyCost)}/mo), saving ${fmtUsd(zap.monthlyCost - n8n.monthlyCost)}/mo vs Zapier.`
+        },
+        {
+          q: "Can I try Make or n8n without a credit card?",
+          a: `Yes—Make offers a Free 1,000-credit tier and n8n Cloud offers a free trial with no credit card required.`
+        }
+      ];
+    }
   },
 
-  // ================= AI VOICE & AGENTS (8) =================
+  // ================= AI VOICE AGENTS (8) =================
   {
     slug: "retell-vs-vapi-1k-minutes",
     calculator: "ai_voice_agents",
-    title: "Retell AI vs Vapi Cost at 1,000 Minutes/Month (2026)",
-    metaDesc: "Side-by-side Dec 2026 pricing of Retell AI vs Vapi vs ElevenLabs at 1,000 voice minutes/month, including Vapi's separate STT, TTS, and LLM bills.",
+    title: "Retell AI vs Vapi at 1,000 Minutes/Month (2026 Real Cost)",
+    metaDesc: "All-in Dec 2026 cost breakdown of Retell AI vs Vapi (including STT, LLM, TTS, Twilio vs SIP, and concurrency caps) at 1,000 voice minutes.",
     h1: "Retell AI vs Vapi at 1,000 Minutes/Month",
-    lead: "Vapi advertises $0.05/min, but once you add Deepgram STT, ElevenLabs TTS, LLM tokens, and telephony, 1,000 balanced minutes costs ~$124/mo — virtually identical to Retell AI's all-in $134/mo (or $105/mo on Retell's Best Value tier) with one single invoice.",
-    params: { minutes: 1000, avgCallMin: 4, quality: "balanced", billing: "annual" },
-    faqs: [
-      { q: "Why isn't Vapi actually $50 for 1,000 minutes?", a: "$0.05/min is only Vapi's orchestration fee. You separately pay for transcription (~$0.01/min), TTS voice (~$0.02/min), LLM inference (~$0.015–$0.045/min), and Twilio/telephony (~$0.012/min)." },
-      { q: "Does Retell AI charge a monthly platform fee?", a: "No. Retell AI is pure pay-as-you-go with $0 monthly platform fee and 20 free concurrent calls." }
-    ]
+    params: { minutes: 1000, avgCallMin: 4, quality: "balanced", billing: "annual", telephony: "twilio" },
+    whoShouldNotSwitch: "Don't pick Vapi just to save $10/mo if you want one simple invoice or expect more than 4 callers ringing simultaneously without paying for extra lines.",
+    lead(out) {
+      const vapi = byId(out, "vapi");
+      const retell = byId(out, "retell");
+      const bp = byId(out, "botpress");
+      const el = byId(out, "elevenlabs");
+      return `At 1,000 voice minutes/month (balanced quality, Twilio PSTN), Vapi's '$0.05/min' headline turns into ${fmtUsd(vapi.monthlyCost)}/mo ($${out.derived.vapiTotalRate.toFixed(3)}/min) once Deepgram STT, LLM, ElevenLabs TTS, and Twilio are added—with a 4-concurrent-call PAYG cap. Retell AI costs ${fmtUsd(retell.monthlyCost)}/mo all-in with 20 free concurrent calls. Botpress is ${fmtUsd(bp.monthlyCost)}/mo and ElevenLabs is ${fmtUsd(el.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const vapi = byId(out, "vapi");
+      const retell = byId(out, "retell");
+      return [
+        {
+          q: "Why isn't Vapi $50/mo for 1,000 minutes?",
+          a: `$0.05/min ($50) is only Vapi's orchestration fee. Adding Deepgram STT (~$0.01), LLM (~$0.032), ElevenLabs TTS (~$0.02), and Twilio (~$0.012) brings the real total to ${fmtUsd(vapi.monthlyCost)}/mo ($112/mo if using Vapi's free SIP/WebRTC).`
+        },
+        {
+          q: "What is the concurrency difference between Retell AI and Vapi?",
+          a: `Retell AI includes 20 simultaneous calls free on pay-as-you-go. Vapi PAYG caps at 4 concurrent calls; Core ($29/mo) raises it to 10, and extra lines cost $10/mo each.`
+        },
+        {
+          q: "Which is simpler for a non-technical business?",
+          a: `Retell AI (${fmtUsd(retell.monthlyCost)}/mo) gives you one unified bill instead of juggling 4–5 separate provider accounts and API keys.`
+        }
+      ];
+    }
   },
   {
     slug: "retell-vs-vapi-10k-minutes",
     calculator: "ai_voice_agents",
-    title: "Retell AI vs Vapi Cost at 10,000 Minutes/Month (2026)",
-    metaDesc: "Compare Retell AI, Vapi, ElevenLabs, and Botpress at 10,000 monthly voice minutes with live Dec 2026 per-minute pricing.",
+    title: "Retell AI vs Vapi at 10,000 Minutes/Month (2026 Cost)",
+    metaDesc: "High-volume 10,000-minute AI voice agent comparison: Retell AI vs Vapi vs ElevenLabs vs Botpress with live Dec 2026 pricing.",
     h1: "Retell AI vs Vapi at 10,000 Minutes/Month",
-    lead: "At 10,000 voice minutes/month, small per-minute differences turn into hundreds of dollars. Retell AI Best Value runs $1,050/mo all-in ($1,340 balanced), while Vapi's full stack runs ~$1,070–$1,240/mo across five separate vendor invoices.",
-    params: { minutes: 10000, avgCallMin: 4, quality: "budget", billing: "annual" },
-    faqs: [
-      { q: "Which is cheaper at 10,000 minutes: Retell AI or Vapi?", a: "On budget/fast LLM tiers, Retell AI ($0.105/min = $1,050/mo) slightly undercuts a typical Vapi + Deepgram + ElevenLabs + Twilio stack ($0.107/min = $1,070/mo) while avoiding multi-vendor billing." },
-      { q: "Can ElevenLabs handle 10,000 voice minutes cheaper?", a: "At 500–650 credits/min, 10,000 minutes needs 5M–6.5M credits, putting you on ElevenLabs Business ($825/mo annual for 6M credits) — very competitive for pure voice generation." }
-    ]
+    params: { minutes: 10000, avgCallMin: 4, quality: "budget", billing: "annual", telephony: "twilio" },
+    whoShouldNotSwitch: "At 10,000 minutes/month, verify concurrency carefully—Vapi's 4-call PAYG cap will almost certainly require paid concurrency add-ons or Core/Pro plans.",
+    lead(out) {
+      const el = byId(out, "elevenlabs");
+      const retell = byId(out, "retell");
+      const vapi = byId(out, "vapi");
+      const bp = byId(out, "botpress");
+      return `At 10,000 budget-tier voice minutes/month (Twilio PSTN, annual billing), ElevenLabs ${el.tierName} leads at ${fmtUsd(el.monthlyCost)}/mo, followed by Retell AI at ${fmtUsd(retell.monthlyCost)}/mo (20 free concurrent calls), Vapi's unbundled stack at ${fmtUsd(vapi.monthlyCost)}/mo, and Botpress at ${fmtUsd(bp.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const el = byId(out, "elevenlabs");
+      const retell = byId(out, "retell");
+      const vapi = byId(out, "vapi");
+      return [
+        {
+          q: "Why does ElevenLabs overtake Retell and Vapi at 10,000 minutes?",
+          a: `At high volume, ElevenLabs' large credit bundles (${el.tierName}) bring effective per-minute cost below pay-as-you-go rates—landing at ${fmtUsd(el.monthlyCost)}/mo vs Retell's ${fmtUsd(retell.monthlyCost)}/mo and Vapi's ${fmtUsd(vapi.monthlyCost)}/mo.`
+        },
+        {
+          q: "How much does Vapi save if I use SIP/WebRTC instead of Twilio?",
+          a: `Switching Vapi from Twilio ($0.012/min) to free Vapi SIP/WebRTC cuts $120/mo at 10,000 minutes—toggle Telephony in the calculator below to see the exact impact.`
+        },
+        {
+          q: "Do 10,000 minutes need more than 4 concurrent calls?",
+          a: `Almost always during business-hour peaks. Retell includes 20 free lines; on Vapi budget extra for Core ($29/mo for 10 lines) or $10/mo per extra line.`
+        }
+      ];
+    }
   },
   {
     slug: "elevenlabs-vs-retell-voice-agent",
     calculator: "ai_voice_agents",
-    title: "ElevenLabs vs Retell AI for Voice Agents (2026 Pricing)",
-    metaDesc: "Compare ElevenLabs credit-based Conversational AI tiers against Retell AI per-minute voice agent pricing in Dec 2026.",
+    title: "ElevenLabs vs Retell AI for Voice Agents (2026 Cost)",
+    metaDesc: "Compare ElevenLabs credit tiers against Retell AI per-minute pricing for production AI voice agents in Dec 2026.",
     h1: "ElevenLabs vs Retell AI for Voice Agents",
-    lead: "ElevenLabs charges fixed credit bundles (Pro $82.50/mo annual for 600k credits ≈ 920–1,200 mins), whereas Retell AI charges flat pay-as-you-go ($0.105–$0.134/min) with built-in telephony, SIP trunking, and call analytics.",
-    params: { minutes: 1500, avgCallMin: 5, quality: "balanced", billing: "annual" },
-    faqs: [
-      { q: "When is ElevenLabs cheaper than Retell AI?", a: "If your usage sits cleanly near the top of an ElevenLabs tier (e.g. 900 mins on Pro or 2,700 mins on Scale), ElevenLabs' effective per-minute cost can beat Retell AI." },
-      { q: "When is Retell AI better than ElevenLabs?", a: "When your call volume fluctuates month to month (zero wasted credits) or you need turnkey phone numbers, warm transfers, and batch outbound calling." }
-    ]
+    params: { minutes: 1500, avgCallMin: 5, quality: "balanced", billing: "annual", telephony: "twilio" },
+    whoShouldNotSwitch: "Skip ElevenLabs if your monthly call volume sits just above a credit tier ceiling, and skip Retell Flagship ($0.326/min) until you test Balanced ($0.134/min).",
+    lead(out) {
+      const retell = byId(out, "retell");
+      const el = byId(out, "elevenlabs");
+      const vapi = byId(out, "vapi");
+      return `At 1,500 balanced voice minutes/month (annual billing), Retell AI charges strictly per minute at ${fmtUsd(retell.monthlyCost)}/mo, while ElevenLabs needs ${out.derived.neededCredits.toLocaleString()} credits — landing on ${el.tierName} at ${fmtUsd(el.monthlyCost)}/mo. Vapi's all-in Twilio stack runs ${fmtUsd(vapi.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const el = byId(out, "elevenlabs");
+      const retell = byId(out, "retell");
+      return [
+        {
+          q: "How many ElevenLabs credits equal 1,500 voice minutes?",
+          a: `At ~650 credits/min on Balanced Flash/Turbo speech, 1,500 minutes consumes ${out.derived.neededCredits.toLocaleString()} credits, placing you on ${el.tierName} (${fmtUsd(el.monthlyCost)}/mo).`
+        },
+        {
+          q: "When is Retell AI better than ElevenLabs?",
+          a: `When call volume fluctuates month to month: Retell (${fmtUsd(retell.monthlyCost)}/mo here) has $0 base fee so quiet months cost almost nothing, whereas ElevenLabs commits you to a fixed credit bracket.`
+        },
+        {
+          q: "Does Retell AI let me use ElevenLabs voices anyway?",
+          a: `Yes—Retell's per-minute voice engine already bundles premium TTS voices in a single predictable invoice.`
+        }
+      ];
+    }
   },
   {
     slug: "botpress-vs-retell-support-bot",
     calculator: "ai_voice_agents",
-    title: "Botpress vs Retell AI for Customer Support Agents (2026)",
-    metaDesc: "Compare Botpress per-conversation pricing against Retell AI per-minute voice pricing for customer support teams in Dec 2026.",
-    h1: "Botpress vs Retell AI for Support Agents",
-    lead: "Botpress prices by conversation ($150/mo annual for 250 convos, $0.65/extra; Team $750/mo for 1,500 convos), making it ideal for long multi-turn chat workflows, while Retell AI wins for short 2–5 minute phone support calls.",
-    params: { minutes: 3000, avgCallMin: 6, quality: "balanced", billing: "annual" },
-    faqs: [
-      { q: "How does Botpress pricing compare to per-minute voice tools?", a: "A 6-minute call on Retell AI costs ~$0.80 ($0.134/min), whereas one Botpress Plus overage conversation costs $0.65 regardless of length. Longer sessions favour Botpress; short 2-minute phone calls favour Retell." },
-      { q: "Does Botpress include LLM costs?", a: "Yes — Botpress includes $0.10 of AI spend per included conversation ($25/mo on Plus, $150/mo on Team)." }
-    ]
+    title: "Botpress vs Retell AI for Customer Support (2026 Cost)",
+    metaDesc: "Compare Botpress per-conversation pricing vs Retell AI per-minute pricing for 6-minute support sessions in Dec 2026.",
+    h1: "Botpress vs Retell AI for Support Bots",
+    params: { minutes: 3000, avgCallMin: 6, quality: "balanced", billing: "annual", telephony: "twilio" },
+    whoShouldNotSwitch: "Skip Botpress for short 1–3 minute phone calls (where $0.50–$0.65 per call is steep), and skip Retell if you primarily need web chat + WhatsApp rather than phone voice.",
+    lead(out) {
+      const bp = byId(out, "botpress");
+      const retell = byId(out, "retell");
+      const el = byId(out, "elevenlabs");
+      return `At 3,000 support minutes/month with 6-minute average sessions (${out.derived.conversations.toLocaleString()} conversations, annual billing), Botpress ${bp.tierName} costs ${fmtUsd(bp.monthlyCost)}/mo vs Retell AI at ${fmtUsd(retell.monthlyCost)}/mo and ElevenLabs ${el.tierName} at ${fmtUsd(el.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const bp = byId(out, "botpress");
+      const retell = byId(out, "retell");
+      return [
+        {
+          q: "When does Botpress beat per-minute voice platforms?",
+          a: `Long, multi-turn sessions (8–15+ minutes) favour Botpress's flat per-conversation fee. At 6 minutes per session, Botpress is ${fmtUsd(bp.monthlyCost)}/mo vs Retell's ${fmtUsd(retell.monthlyCost)}/mo.`
+        },
+        {
+          q: "Does Botpress include LLM AI spend in its plan?",
+          a: `Yes—Plus includes $25/mo and Team includes $150/mo of AI usage ($0.10 per included conversation), with auto-recharge available if you exceed it.`
+        },
+        {
+          q: "What if my average call is only 2 minutes?",
+          a: `Slide 'Avg. Call Length' down to 2 below: conversations triple to 1,500 and Botpress costs jump sharply while Retell stays unchanged.`
+        }
+      ];
+    }
   },
   {
     slug: "vapi-hidden-costs-breakdown",
     calculator: "ai_voice_agents",
-    title: "Vapi Hidden Costs Breakdown: Real Per-Minute Price (2026)",
-    metaDesc: "Why Vapi's $0.05/min headline rate actually costs $0.10–$0.16/min in production. Exact Dec 2026 line-by-line breakdown of STT, TTS, LLM, and Twilio fees.",
-    h1: "Vapi Hidden Costs: Real Per-Minute Breakdown (2026)",
-    lead: "Vapi's $0.05/min fee only covers orchestration. In real production calls, you pay four additional pass-through bills: Deepgram STT (~$0.01/min), ElevenLabs TTS (~$0.02/min), LLM tokens (~$0.015–$0.065/min), and Twilio telephony (~$0.012/min).",
-    params: { minutes: 2500, avgCallMin: 4, quality: "balanced", billing: "monthly" },
-    faqs: [
-      { q: "What is Vapi's real all-in cost per minute in 2026?", a: "Expect $0.107/min with fast budget LLMs, $0.124/min with balanced models, and $0.157+/min with flagship reasoning models — plus $29/mo if you add Vapi's Core support SLA." },
-      { q: "How can I avoid managing 4 separate API keys and bills?", a: "Retell AI bundles voice engine, LLM, and telephony into one pay-as-you-go invoice starting at $0.105/min." }
-    ]
+    title: "Vapi Pricing & Hidden Pass-Through Costs Breakdown (2026)",
+    metaDesc: "Exact Dec 2026 breakdown of Vapi's $0.05/min fee plus Deepgram STT, LLM, ElevenLabs TTS, Twilio vs SIP telephony, and 4-call concurrency limits.",
+    h1: "Vapi Hidden Costs Breakdown (2026)",
+    params: { minutes: 2500, avgCallMin: 4, quality: "balanced", billing: "monthly", telephony: "twilio" },
+    whoShouldNotSwitch: "Vapi is built for engineers who want BYO API keys and granular provider control—non-technical teams usually prefer Retell AI's single invoice.",
+    lead(out) {
+      const vapi = byId(out, "vapi");
+      const retell = byId(out, "retell");
+      return `Vapi advertises $0.05/min ($125 for 2,500 minutes), but adding Deepgram STT ($0.01), balanced LLM ($0.032), ElevenLabs TTS ($0.02), and Twilio PSTN ($0.012) brings the real bill to ${fmtUsd(vapi.monthlyCost)}/mo ($${out.derived.vapiTotalRate.toFixed(3)}/min) — before adding $29/mo Core if you need more than 4 simultaneous calls. Retell AI is ${fmtUsd(retell.monthlyCost)}/mo all-in with 20 free concurrent calls.`;
+    },
+    faqs(out) {
+      const vapi = byId(out, "vapi");
+      return [
+        {
+          q: "Can I eliminate Vapi's telephony pass-through cost?",
+          a: `Yes—Vapi SIP and WebRTC transport are $0/min. Switching from Twilio ($0.012/min) saves $30/mo at 2,500 minutes (toggle Telephony below).`
+        },
+        {
+          q: "How many separate bills do I get with Vapi?",
+          a: `Up to five: Vapi hosting, Deepgram (STT), OpenAI/Anthropic (LLM), ElevenLabs (TTS), and Twilio (PSTN), totalling ${fmtUsd(vapi.monthlyCost)}/mo here.`
+        },
+        {
+          q: "What happens if 5 callers ring my Vapi agent at once on PAYG?",
+          a: `Pay-as-you-go caps at 4 concurrent calls. You need Core ($29/mo for 10 lines) or extra lines at $10/mo each.`
+        }
+      ];
+    }
   },
   {
     slug: "cheapest-ai-voice-agent-5k-minutes",
     calculator: "ai_voice_agents",
-    title: "Cheapest AI Voice Agent Platform for 5,000 Minutes/Month (2026)",
-    metaDesc: "Live Dec 2026 ranking of the cheapest AI voice agent platforms for 5,000 monthly minutes: ElevenLabs, Retell AI, Vapi, and Botpress.",
-    h1: "Cheapest AI Voice Agent for 5,000 Minutes/Mo",
-    lead: "At 5,000 monthly minutes, picking the right billing model saves $200–$500/month. Compare Retell AI's bundled per-minute pricing, Vapi's BYOK stack, ElevenLabs credit tiers, and Botpress conversation bundles live below.",
-    params: { minutes: 5000, avgCallMin: 4, quality: "budget", billing: "annual" },
-    faqs: [
-      { q: "What is the cheapest turnkey phone agent at 5,000 minutes/mo?", a: "Retell AI's Best Value stack ($0.105/min) comes in at $525/mo with zero platform fee and 20 free concurrent lines." },
-      { q: "How many concurrent calls do I need for 5,000 minutes/mo?", a: "Most SMBs averaging 5,000 mins/mo peak at 3–8 simultaneous calls — well within Retell AI's 20 free concurrent call limit." }
-    ]
+    title: "Cheapest AI Voice Agent at 5,000 Minutes/Month (2026)",
+    metaDesc: "Compare Retell AI, Vapi, ElevenLabs, and Botpress at 5,000 monthly voice minutes with verified Dec 2026 pricing.",
+    h1: "Cheapest AI Voice Agent at 5,000 Minutes/Month",
+    params: { minutes: 5000, avgCallMin: 4, quality: "budget", billing: "annual", telephony: "twilio" },
+    whoShouldNotSwitch: "Don't chase budget LLM tiers blindly—test call accuracy on real customer accents before committing to the lowest per-minute rate.",
+    lead(out) {
+      const cheapest = out.results[0];
+      const vapi = byId(out, "vapi");
+      const retell = byId(out, "retell");
+      const el = byId(out, "elevenlabs");
+      return `At 5,000 budget-tier voice minutes/month (4-minute calls, Twilio PSTN, annual billing), ${cheapest.name} leads at ${fmtUsd(cheapest.monthlyCost)}/mo. Retell AI runs ${fmtUsd(retell.monthlyCost)}/mo (20 free concurrent calls), Vapi runs ${fmtUsd(vapi.monthlyCost)}/mo (4-call PAYG cap), and ElevenLabs ${el.tierName} runs ${fmtUsd(el.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const retell = byId(out, "retell");
+      const vapi = byId(out, "vapi");
+      const el = byId(out, "elevenlabs");
+      return [
+        {
+          q: "Is Retell AI or Vapi cheaper at 5,000 budget minutes?",
+          a: `Retell AI is ${fmtUsd(retell.monthlyCost)}/mo ($0.105/min) vs Vapi's ${fmtUsd(vapi.monthlyCost)}/mo ($0.107/min with Twilio), and Retell includes 5× more free concurrent calls (20 vs 4).`
+        },
+        {
+          q: "Why does ElevenLabs cost more at 5,000 budget minutes?",
+          a: `5,000 mins × 500 credits = 2.5M credits, which crosses Scale (1.8M) into ${el.tierName} at ${fmtUsd(el.monthlyCost)}/mo—though it leaves huge unused headroom up to 6M credits.`
+        },
+        {
+          q: "How does Balanced quality change the ranking?",
+          a: `Switch Quality to Balanced below to see Retell ($0.134/min), Vapi ($0.124/min), and ElevenLabs recalculate live.`
+        }
+      ];
+    }
   },
   {
     slug: "elevenlabs-pricing-per-minute-2026",
     calculator: "ai_voice_agents",
-    title: "ElevenLabs Pricing Per Minute Calculator (Dec 2026 Credits)",
-    metaDesc: "Convert ElevenLabs 2026 credit tiers (Starter, Creator, Pro, Scale, Business) into real cost-per-minute for TTS and Conversational AI.",
-    h1: "ElevenLabs Pricing Per Minute Calculator (2026)",
-    lead: "ElevenLabs sells monthly credit bundles from $5/mo (30k credits) to $825/mo (6M credits, annual). At ~650 credits per minute of agent speech, effective cost drops from ~$0.15/min on Creator down to ~$0.09/min on Scale and Business.",
-    params: { minutes: 800, avgCallMin: 4, quality: "balanced", billing: "annual" },
-    faqs: [
-      { q: "How many ElevenLabs credits does 1 minute of audio use?", a: "Standard English speech is ~150 words (~850–1,000 characters). On Flash/Turbo API models (0.5 credits/char) or Conversational AI, expect ~500–650 credits/min; flagship Multilingual v2 uses ~1,000 credits/min." },
-      { q: "Do unused ElevenLabs credits roll over?", a: "Yes — on paid plans, unused credits roll over for up to 2 months (capped at 2× your monthly quota)." }
-    ]
+    title: "ElevenLabs Pricing Per Minute in 2026 (Credits Converted)",
+    metaDesc: "Convert ElevenLabs 2026 credit tiers (Starter, Creator, Pro, Scale, Business) into real per-minute voice agent costs.",
+    h1: "ElevenLabs Pricing Per Minute (2026)",
+    params: { minutes: 800, avgCallMin: 4, quality: "balanced", billing: "annual", telephony: "twilio" },
+    whoShouldNotSwitch: "If your usage sits right at 600–700 minutes/month on Balanced, watch the 600k-credit Pro ceiling—crossing it triggers a big jump to Scale.",
+    lead(out) {
+      const el = byId(out, "elevenlabs");
+      const retell = byId(out, "retell");
+      const vapi = byId(out, "vapi");
+      const effPerMin = (el.monthlyCost / out.params.minutes).toFixed(3);
+      return `At 800 balanced voice minutes/month (520,000 credits at ~650 credits/min), ElevenLabs fits inside ${el.tierName} at ${fmtUsd(el.monthlyCost)}/mo annual — an effective rate of $${effPerMin}/min, beating both Vapi (${fmtUsd(vapi.monthlyCost)}/mo) and Retell AI (${fmtUsd(retell.monthlyCost)}/mo).`;
+    },
+    faqs(out) {
+      const el = byId(out, "elevenlabs");
+      return [
+        {
+          q: "How many minutes do I get on ElevenLabs Pro (600k credits)?",
+          a: `At ~650 credits/min (Balanced Flash/Turbo), 600,000 credits covers roughly 920 minutes/month for ${fmtUsd(el.monthlyCost)}/mo annual ($99/mo monthly).`
+        },
+        {
+          q: "What happens if I use Multilingual v2 (Flagship quality)?",
+          a: `Flagship uses ~1,000 credits/min, reducing Pro's 600k credits to ~600 minutes/month.`
+        },
+        {
+          q: "Does ElevenLabs annual billing save money?",
+          a: `Yes—annual billing gives 2 months free (~16.7% off every paid tier).`
+        }
+      ];
+    }
   },
   {
     slug: "ai-receptionist-monthly-cost-calculator",
     calculator: "ai_voice_agents",
     title: "AI Phone Receptionist Monthly Cost Calculator (2026)",
-    metaDesc: "Calculate the real monthly cost of an AI phone receptionist for a local business or clinic (500–2,000 call minutes/mo) across Retell AI, Vapi, and ElevenLabs.",
-    h1: "AI Phone Receptionist Monthly Cost Calculator",
-    lead: "A typical dental clinic, trades firm, or law office handles 200–400 inbound calls/month (~3 minutes each = 600–1,200 minutes). In 2026, running an AI receptionist yourself on Retell AI or Vapi costs just $80–$160/month.",
-    params: { minutes: 900, avgCallMin: 3, quality: "balanced", billing: "monthly" },
-    faqs: [
-      { q: "How much does an AI receptionist cost per month in 2026?", a: "For 300 calls averaging 3 minutes (900 mins/mo), Retell AI Balanced costs $120.60/mo and Vapi all-in costs ~$111.60/mo — far cheaper than a $300–$800/mo answering service." },
-      { q: "Is monthly or annual billing better for an AI receptionist?", a: "Retell AI and Vapi are pure pay-as-you-go with no annual lock-in, so you only pay for real inbound call minutes." }
-    ]
+    metaDesc: "Plain-English 2026 monthly cost calculator for a small business or clinic AI phone receptionist (~300 calls/month).",
+    h1: "AI Receptionist Monthly Cost (2026)",
+    params: { minutes: 900, avgCallMin: 3, quality: "balanced", billing: "monthly", telephony: "twilio" },
+    whoShouldNotSwitch: "Skip Botpress for short 2–3 minute receptionist calls, and skip Vapi if you want one simple monthly bill instead of managing 4–5 API keys.",
+    lead(out) {
+      const el = byId(out, "elevenlabs");
+      const vapi = byId(out, "vapi");
+      const retell = byId(out, "retell");
+      const bp = byId(out, "botpress");
+      return `For a local clinic or trades business handling ~300 three-minute calls a month (900 minutes, monthly billing, Twilio phone line), ElevenLabs ${el.tierName} costs ${fmtUsd(el.monthlyCost)}/mo, Vapi's unbundled stack runs ${fmtUsd(vapi.monthlyCost)}/mo, Retell AI is ${fmtUsd(retell.monthlyCost)}/mo all-in with 20 simultaneous lines, and Botpress runs ${fmtUsd(bp.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const retell = byId(out, "retell");
+      const vapi = byId(out, "vapi");
+      return [
+        {
+          q: "What is the easiest AI receptionist setup for a non-technical business?",
+          a: `Retell AI (${fmtUsd(retell.monthlyCost)}/mo here) bundles voice, AI reasoning, and telephony into one pay-as-you-go invoice with 20 free concurrent lines.`
+        },
+        {
+          q: "Why does Vapi cost more than $0.05/min for a phone receptionist?",
+          a: `$0.05/min excludes speech-to-text, the AI model, voice synthesis, and Twilio phone minutes—making the real total ${fmtUsd(vapi.monthlyCost)}/mo here.`
+        },
+        {
+          q: "How does this compare to a human answering service?",
+          a: `Traditional UK/US live answering services typically charge $1.50–$3.50/min ($1,350–$3,150/mo for 900 minutes)—an AI receptionist costs roughly 90% less for routine bookings and FAQs.`
+        }
+      ];
+    }
   },
 
   // ================= CLOUD & PAAS HOSTING (8) =================
   {
     slug: "railway-vs-render-saas-app",
     calculator: "cloud_hosting",
-    title: "Railway vs Render Cost for a SaaS App (Updated Dec 2026 Pricing)",
-    metaDesc: "Compare Railway usage-based pricing against Render's Aug 2026 plans ($25 Pro workspace + $85 4GB instance + $0.15/GB bandwidth). Live calculator.",
-    h1: "Railway vs Render for a SaaS App (Dec 2026)",
-    lead: "Render's 2026 pricing overhaul charges $25/mo Pro workspace + $85/mo for a 4GB/2vCPU instance + $0.15/GB bandwidth overage. For a typical SaaS app running 200 GB egress, Railway saves $45–$85/mo — especially when apps sit under 100% utilisation.",
-    params: { ramGb: 4, vcpu: 2, egressGb: 200, activePct: 60, billing: "monthly" },
-    faqs: [
-      { q: "Why did Render get more expensive for high-traffic apps in 2026?", a: "Render's Aug 2026 plan update reduced included bandwidth to 5 GB on Hobby and 25 GB on Pro, charging $0.15/GB after that — 3× Railway's $0.05/GB egress rate." },
-      { q: "How does Railway save money for bursty SaaS apps?", a: "Railway bills per second of actual RAM and vCPU consumed ($10/GB-mo RAM, $20/vCPU-mo). If your app averages 50–60% active load, your bill drops automatically." }
-    ]
+    title: "Railway vs Render for a SaaS Web App (2026 Cost)",
+    metaDesc: "Compare Railway per-second usage billing vs Render workspace + compute + $0.15/GB bandwidth overages for a 4 GB RAM SaaS app.",
+    h1: "Railway vs Render for a SaaS Web App",
+    params: { ramGb: 4, vcpu: 2, egressGb: 200, activePct: 60, billing: "monthly", renderWorkspace: "auto" },
+    whoShouldNotSwitch: "Stay on Render only if you already rely on Render's managed Postgres/cron ecosystem and put a CDN in front to avoid $0.15/GB bandwidth fees; skip DigitalOcean if you don't want DIY Linux ops.",
+    lead(out) {
+      const rail = byId(out, "railway");
+      const render = byId(out, "render");
+      const doRes = byId(out, "digitalocean");
+      const cw = byId(out, "cloudways");
+      return `For a 4 GB RAM / 2 vCPU SaaS app pushing 200 GB of monthly bandwidth at 60% average utilization, Railway's per-second billing costs ${fmtUsd(rail.monthlyCost)}/mo vs Render's ${fmtUsd(render.monthlyCost)}/mo (Pro $25 + 2c-4g $85 + ${out.derived.renderExtraGb} GB bandwidth overage at $0.15/GB = ${fmtUsd(out.derived.renderOverage)}). Self-managed DigitalOcean is ${fmtUsd(doRes.monthlyCost)}/mo and Cloudways Velocity (Node.js) is ${fmtUsd(cw.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const rail = byId(out, "railway");
+      const render = byId(out, "render");
+      return [
+        {
+          q: "Why is Render so much pricier than Railway here?",
+          a: `Two reasons: Render bills 100% flat even when your app is idle 40% of the day, and charges $0.15/GB past its 25 GB Pro allowance (${fmtUsd(out.derived.renderOverage)} in bandwidth overages alone), bringing Render to ${fmtUsd(render.monthlyCost)}/mo vs Railway's ${fmtUsd(rail.monthlyCost)}/mo.`
+        },
+        {
+          q: "Can I use Render Hobby ($0) instead of Pro ($25)?",
+          a: `Yes for solo projects—switch Render Workspace to Hobby below to save $25/mo, though Hobby includes only 5 GB of bandwidth (so overages rise by $3/mo).`
+        },
+        {
+          q: "When does Railway get expensive?",
+          a: `At 100% 24/7 utilization with heavy outbound bandwidth, flat-rate servers (DigitalOcean or Cloudways Velocity for Node.js) cost less.`
+        }
+      ];
+    }
   },
   {
     slug: "railway-vs-digitalocean-cost",
     calculator: "cloud_hosting",
-    title: "Railway vs DigitalOcean Cost Comparison (2026 Calculator)",
-    metaDesc: "Compare Railway usage-based PaaS pricing against DigitalOcean Basic Droplets for 2GB–16GB apps with exact egress and utilization math.",
-    h1: "Railway vs DigitalOcean Cost Comparison (2026)",
-    lead: "For steady 24/7 workloads, DigitalOcean Basic Droplets ($24/mo for 4GB RAM, 2 vCPU, 4 TB transfer) beat Railway ($80/mo at 100% utilization) by 70%. Railway wins when your app is bursty or you value zero-ops Git deploys over managing Linux.",
-    params: { ramGb: 4, vcpu: 2, egressGb: 300, activePct: 100, billing: "monthly" },
-    faqs: [
-      { q: "When is Railway cheaper than DigitalOcean?", a: "For low-traffic, bursty, or sleeping microservices averaging under 25–30% active CPU/RAM utilization, Railway's Hobby $5 minimum can beat provisioning a full Droplet." },
-      { q: "How much bandwidth does DigitalOcean include?", a: "Basic Droplets include 500 GB to 6 TB of free outbound transfer, with overages at just $0.01/GB — 5× cheaper than Railway's $0.05/GB." }
-    ]
+    title: "Railway vs DigitalOcean Droplets Cost (2026 Breakdown)",
+    metaDesc: "Compare Railway usage-based PaaS vs DigitalOcean flat-rate Basic Droplets at 4 GB RAM, 2 vCPU, and 300 GB egress.",
+    h1: "Railway vs DigitalOcean Droplets (2026)",
+    params: { ramGb: 4, vcpu: 2, egressGb: 300, activePct: 100, billing: "monthly", renderWorkspace: "auto" },
+    whoShouldNotSwitch: "Skip DigitalOcean Droplets if you don't want to manage Linux updates, Docker/Nginx configs, SSL, and backups—pay extra for Railway's Git-push PaaS.",
+    lead(out) {
+      const doRes = byId(out, "digitalocean");
+      const rail = byId(out, "railway");
+      const render = byId(out, "render");
+      return `Running 24/7 (100% active) with 4 GB RAM, 2 vCPU, and 300 GB outbound bandwidth, DigitalOcean (${doRes.tierName}) costs a flat ${fmtUsd(doRes.monthlyCost)}/mo (4,000 GB transfer included). Railway costs ${fmtUsd(rail.monthlyCost)}/mo ($40 RAM + $40 vCPU + $15 egress), saving ${fmtUsd(rail.monthlyCost - doRes.monthlyCost)}/mo on DigitalOcean if you are happy managing a Linux VM. Render runs ${fmtUsd(render.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const doRes = byId(out, "digitalocean");
+      const rail = byId(out, "railway");
+      return [
+        {
+          q: "When is Railway cheaper than DigitalOcean?",
+          a: `When your app sits idle most of the day (staging, internal tools, bursty APIs). Drag Active Utilization below 25% in the calculator to see Railway drop under ${fmtUsd(doRes.monthlyCost)}/mo.`
+        },
+        {
+          q: "How much bandwidth does DigitalOcean include?",
+          a: `The $24/mo 4 GB Droplet includes 4,000 GB/month of outbound transfer, with $0.01/GB overage—5× cheaper per GB than Railway ($0.05/GB).`
+        },
+        {
+          q: "What am I paying extra for on Railway?",
+          a: `Zero server maintenance: Git-push deploys, preview environments, built-in metrics, and managed databases without touching SSH (${fmtUsd(rail.monthlyCost)}/mo here).`
+        }
+      ];
+    }
   },
   {
     slug: "cloudways-vs-digitalocean-managed",
     calculator: "cloud_hosting",
-    title: "Cloudways vs DigitalOcean: Is Managed Hosting Worth It? (2026)",
-    metaDesc: "Compare raw DigitalOcean Droplets ($24/mo) vs Cloudways Managed ($30/mo) at 4GB RAM in Dec 2026. Exact cost of 24/7 support, backups, and security.",
-    h1: "Cloudways vs DigitalOcean: Managed vs DIY Cost",
-    lead: "At 4 GB RAM and 2 vCPU, a raw DigitalOcean Droplet is $24/mo while Cloudways Managed is $30/mo — just $6/mo extra for 24/7 live support, automated backups, DDoS/malware protection, and 4 TB bandwidth.",
-    params: { ramGb: 4, vcpu: 2, egressGb: 400, activePct: 100, billing: "monthly" },
-    faqs: [
-      { q: "What do you get for the extra $6–$8/mo on Cloudways?", a: "24/7 expert support, automated OS patching, managed SSL/firewalls, staging environments, and Git deployments without touching SSH." },
-      { q: "Does Cloudways charge extra for high bandwidth?", a: "Cloudways plans include 3 TB to 6 TB of server bandwidth, with overages at $0.02/GB — far cheaper than Render ($0.15/GB) or Railway ($0.05/GB)." }
-    ]
+    title: "Cloudways Velocity vs DigitalOcean Droplets (2026 Cost)",
+    metaDesc: "Compare Cloudways Velocity (Managed Node.js) against raw DigitalOcean Droplets at 4 GB RAM, 2 vCPU, and 400 GB bandwidth.",
+    h1: "Cloudways Velocity vs DigitalOcean Droplets",
+    params: { ramGb: 4, vcpu: 2, egressGb: 400, activePct: 100, billing: "monthly", renderWorkspace: "auto" },
+    whoShouldNotSwitch: "Skip Cloudways Velocity if your app runs Python, Go, Rust, or custom Docker—Velocity is specifically managed Node.js hosting.",
+    lead(out) {
+      const doRes = byId(out, "digitalocean");
+      const cw = byId(out, "cloudways");
+      const render = byId(out, "render");
+      return `For a 4 GB RAM / 2 vCPU Node.js app pushing 400 GB bandwidth, raw DigitalOcean (${doRes.tierName}) costs ${fmtUsd(doRes.monthlyCost)}/mo while Cloudways Velocity (Managed Node.js, ${cw.tierName}) costs ${fmtUsd(cw.monthlyCost)}/mo — just ${fmtUsd(cw.monthlyCost - doRes.monthlyCost)}/mo extra for 24/7 managed support, automated backups, DDoS/malware protection, and 4,000 GB bandwidth (vs Render at ${fmtUsd(render.monthlyCost)}/mo).`;
+    },
+    faqs(out) {
+      const doRes = byId(out, "digitalocean");
+      const cw = byId(out, "cloudways");
+      return [
+        {
+          q: "Is Cloudways Velocity worth the extra cost over a raw DigitalOcean Droplet?",
+          a: `For Node.js teams without a DevOps engineer, paying ${fmtUsd(cw.monthlyCost - doRes.monthlyCost)}/mo more (${fmtUsd(cw.monthlyCost)} vs ${fmtUsd(doRes.monthlyCost)}) for 24/7 support, security hardening, and automated backups is usually a bargain.`
+        },
+        {
+          q: "Can I host Python, Go, or arbitrary Docker containers on Cloudways Velocity?",
+          a: `No—Velocity is managed Node.js hosting (and Cloudways Flexible/Autonomous is for PHP/WordPress/Laravel). Use Railway, Render, or DigitalOcean for Python/Go/Docker.`
+        },
+        {
+          q: "How much bandwidth does Cloudways Velocity Professional include?",
+          a: `4,000 GB (4 TB) of server bandwidth plus CDN allowance, with $0.02/GB overage.`
+        }
+      ];
+    }
   },
   {
     slug: "render-vs-digitalocean-app-platform",
     calculator: "cloud_hosting",
-    title: "Render vs DigitalOcean Cost Calculator (2026 Bandwidth & RAM)",
-    metaDesc: "Exact Dec 2026 comparison of Render's 2026 pricing vs DigitalOcean Droplets and Cloudways for 2GB–8GB production web apps.",
-    h1: "Render vs DigitalOcean Cost Calculator (2026)",
-    lead: "For a 2 GB RAM / 1 vCPU web app pushing 150 GB/mo bandwidth, Render Pro costs $68.75/mo ($25 workspace + $25 instance + $18.75 egress), while DigitalOcean delivers the same specs with 2 TB bandwidth for $12/mo.",
-    params: { ramGb: 2, vcpu: 1, egressGb: 150, activePct: 100, billing: "monthly" },
-    faqs: [
-      { q: "Why is Render 4×–5× pricier than DigitalOcean at 2GB–4GB RAM?", a: "Render charges a flat $25/mo Pro workspace fee plus premium per-GB RAM pricing ($85 for 4GB) and $0.15/GB bandwidth over 25 GB." },
-      { q: "What is the best middle ground between Render and DIY DigitalOcean?", a: "Cloudways ($20–$30/mo) or Railway (for variable-load apps) give you managed Git deploys without Render's bandwidth penalty." }
-    ]
+    title: "Render vs DigitalOcean Cost at 2 GB RAM (2026 Breakdown)",
+    metaDesc: "Exact Dec 2026 cost comparison of Render vs DigitalOcean Droplets vs Railway vs Cloudways Velocity for a 2 GB RAM app.",
+    h1: "Render vs DigitalOcean at 2 GB RAM (2026)",
+    params: { ramGb: 2, vcpu: 1, egressGb: 150, activePct: 100, billing: "monthly", renderWorkspace: "auto" },
+    whoShouldNotSwitch: "Stay on Render if you want Heroku-style managed deploys for a small team and keep outbound bandwidth under 25 GB via Cloudflare CDN.",
+    lead(out) {
+      const doRes = byId(out, "digitalocean");
+      const cw = byId(out, "cloudways");
+      const rail = byId(out, "railway");
+      const render = byId(out, "render");
+      return `At 2 GB RAM, 1 vCPU, and 150 GB/month bandwidth (100% active), DigitalOcean (${doRes.tierName}) costs ${fmtUsd(doRes.monthlyCost)}/mo, Cloudways Velocity (Node.js) is ${fmtUsd(cw.monthlyCost)}/mo, Railway is ${fmtUsd(rail.monthlyCost)}/mo, and Render hits ${fmtUsd(render.monthlyCost)}/mo ($25 Pro + $25 1c-2g + ${fmtUsd(out.derived.renderOverage)} bandwidth overage).`;
+    },
+    faqs(out) {
+      const render = byId(out, "render");
+      const doRes = byId(out, "digitalocean");
+      return [
+        {
+          q: "How much of Render's bill here is bandwidth overage?",
+          a: `${fmtUsd(out.derived.renderOverage)}/mo (${out.derived.renderExtraGb} GB × $0.15/GB), making Render ${fmtUsd(render.monthlyCost)}/mo vs DigitalOcean's ${fmtUsd(doRes.monthlyCost)}/mo.`
+        },
+        {
+          q: "Can I drop Render's $25/mo Pro fee on a solo project?",
+          a: `Yes—toggle Render Workspace to Hobby ($0/mo, 5 GB included) below to cut $22/mo net.`
+        },
+        {
+          q: "How do I avoid Render's $0.15/GB egress fee?",
+          a: `Serve static assets, images, and downloads from Cloudflare R2 ($0 egress) or a CDN rather than directly from your Render web service.`
+        }
+      ];
+    }
   },
   {
     slug: "cheapest-hosting-for-n8n-2026",
     calculator: "cloud_hosting",
-    title: "Cheapest Cloud Hosting for Self-Hosted n8n (2026)",
-    metaDesc: "Compare hosting self-hosted n8n (2GB RAM, 1–2 vCPU, 100GB egress) across DigitalOcean, Railway, Cloudways, and Render in Dec 2026.",
-    h1: "Cheapest Cloud Hosting for Self-Hosted n8n (2026)",
-    lead: "Self-hosting n8n needs 2 GB RAM and 1–2 vCPU for smooth Docker + Postgres operation. DigitalOcean runs it for $12/mo, Railway runs bursty n8n instances for ~$17–$25/mo, and Render costs $61+/mo.",
-    params: { ramGb: 2, vcpu: 1, egressGb: 100, activePct: 40, billing: "monthly" },
-    faqs: [
-      { q: "Is Railway good for hosting n8n?", a: "Yes — n8n has an official 1-click Railway template, and because webhook workflows sit idle between runs (30–40% active), Railway keeps costs around $15–$22/mo." },
-      { q: "What is the absolute cheapest VPS for n8n?", a: "For raw VPS value, Hostinger KVM 1 ($6.49/mo annual, 4GB RAM) or DigitalOcean 2GB Droplet ($12/mo) are the lowest-cost reliable options." }
-    ]
+    title: "Cheapest Hosting for Self-Hosted n8n in 2026",
+    metaDesc: "Compare DigitalOcean, Railway, Cloudways Velocity, and Render for hosting a 2 GB RAM / 1 vCPU n8n instance in 2026.",
+    h1: "Cheapest Hosting for n8n (2026)",
+    params: { ramGb: 2, vcpu: 1, egressGb: 100, activePct: 40, billing: "monthly", renderWorkspace: "auto" },
+    whoShouldNotSwitch: "If you don't want to manage Docker, reverse proxies, and Postgres backups yourself, pay for managed n8n Cloud (~$21.36/mo Starter) instead of self-hosting.",
+    lead(out) {
+      const doRes = byId(out, "digitalocean");
+      const rail = byId(out, "railway");
+      const render = byId(out, "render");
+      return `For a 2 GB RAM / 1 vCPU self-hosted n8n instance (100 GB bandwidth, 40% active), DigitalOcean (${doRes.tierName}) costs ${fmtUsd(doRes.monthlyCost)}/mo flat, Railway's per-second billing comes in at ${fmtUsd(rail.monthlyCost)}/mo with 1-click templates, and Render lands at ${fmtUsd(render.monthlyCost)}/mo. (Hostinger KVM 1 with 4 GB RAM is even cheaper at $6.49/mo on a 24-month promo.)`;
+    },
+    faqs(out) {
+      const doRes = byId(out, "digitalocean");
+      const rail = byId(out, "railway");
+      return [
+        {
+          q: "Is Railway or DigitalOcean better for self-hosting n8n?",
+          a: `Railway (${fmtUsd(rail.monthlyCost)}/mo at 40% active) gives you 1-click deployment and zero SSH work. DigitalOcean (${fmtUsd(doRes.monthlyCost)}/mo) is cheaper flat-rate if you're comfortable running Docker Compose on Ubuntu.`
+        },
+        {
+          q: "How much RAM does self-hosted n8n actually need?",
+          a: `2 GB RAM handles small-to-medium workloads comfortably; bump to 4 GB RAM if you process large binary files, PDFs, or heavy AI agent loops.`
+        },
+        {
+          q: "Does Railway sleep n8n webhooks?",
+          a: `Keep webhooks awake on Hobby ($5 min)—Railway still discounts your unused CPU/RAM per second when workflows aren't actively running.`
+        }
+      ];
+    }
   },
   {
     slug: "saas-hosting-cost-4gb-ram",
     calculator: "cloud_hosting",
-    title: "4GB RAM SaaS Hosting Cost Comparison (2026)",
-    metaDesc: "What does a 4GB RAM, 2 vCPU production server with 500GB bandwidth cost in Dec 2026? Compare DigitalOcean, Cloudways, Railway, and Render.",
-    h1: "4GB RAM SaaS Hosting Cost Comparison (2026)",
-    lead: "A 4 GB RAM, 2 vCPU production server pushing 500 GB/month ranges from $24/mo (DigitalOcean) and $30/mo (Cloudways Managed) to $105/mo (Railway 24/7) and $181.25/mo (Render Pro).",
-    params: { ramGb: 4, vcpu: 2, egressGb: 500, activePct: 100, billing: "monthly" },
-    faqs: [
-      { q: "Why does Render hit $181/mo for a 4GB server with 500GB bandwidth?", a: "$25 Pro workspace + $85 (2c-4g instance) + 475 GB overage × $0.15/GB ($71.25) = $181.25/mo." },
-      { q: "Which host is best value for a 4GB SaaS app?", a: "Cloudways ($30/mo) for zero-stress managed hosting, or DigitalOcean ($24/mo) if you're happy managing Docker yourself." }
-    ]
+    title: "4 GB RAM SaaS Hosting Cost Comparison (2026)",
+    metaDesc: "Exact 2026 monthly hosting costs for a 4 GB RAM, 2 vCPU, 500 GB bandwidth SaaS app across DigitalOcean, Cloudways Velocity, Railway, and Render.",
+    h1: "SaaS Hosting Cost at 4 GB RAM (2026)",
+    params: { ramGb: 4, vcpu: 2, egressGb: 500, activePct: 100, billing: "monthly", renderWorkspace: "auto" },
+    whoShouldNotSwitch: "Remember Cloudways Velocity is Node.js-only and DigitalOcean is self-managed Linux—choose Railway if you want zero-ops multi-language PaaS.",
+    lead(out) {
+      const doRes = byId(out, "digitalocean");
+      const cw = byId(out, "cloudways");
+      const rail = byId(out, "railway");
+      const render = byId(out, "render");
+      return `For a 24/7 production SaaS app needing 4 GB RAM, 2 vCPU, and 500 GB outbound bandwidth, DigitalOcean (${doRes.tierName}) is ${fmtUsd(doRes.monthlyCost)}/mo, Cloudways Velocity (Managed Node.js) is ${fmtUsd(cw.monthlyCost)}/mo, Railway is ${fmtUsd(rail.monthlyCost)}/mo, and Render climbs to ${fmtUsd(render.monthlyCost)}/mo (${fmtUsd(out.derived.renderOverage)} in bandwidth overages alone).`;
+    },
+    faqs(out) {
+      const doRes = byId(out, "digitalocean");
+      const render = byId(out, "render");
+      return [
+        {
+          q: "Why is there a $150+/mo spread for the exact same 4 GB RAM server?",
+          a: `DigitalOcean (${fmtUsd(doRes.monthlyCost)}/mo) includes 4,000 GB of transfer in a flat VM price, whereas Render (${fmtUsd(render.monthlyCost)}/mo) charges $25 Pro + $85 compute + ${fmtUsd(out.derived.renderOverage)} for 475 GB of bandwidth overage.`
+        },
+        {
+          q: "What if my SaaS app only runs busy during business hours?",
+          a: `Lower Active Utilization to 50% below to see Railway drop sharply while flat VMs and Render stay unchanged.`
+        },
+        {
+          q: "Does this include a managed database?",
+          a: `No—these figures cover application compute and outbound bandwidth. Add $15–$25/mo if you provision a separate managed Postgres instance.`
+        }
+      ];
+    }
   },
   {
     slug: "railway-vs-cloudways-agency",
     calculator: "cloud_hosting",
-    title: "Railway vs Cloudways for Agencies Hosting Client Apps (2026)",
-    metaDesc: "Compare Railway usage-based PaaS vs Cloudways Managed servers (8GB RAM, 4 vCPU, 1TB bandwidth) for digital agencies in Dec 2026.",
-    h1: "Railway vs Cloudways for Agencies (8GB Stack)",
-    lead: "Agencies running multiple client apps on an 8 GB RAM / 4 vCPU server with 1 TB bandwidth pay a flat $50/mo on Cloudways Managed vs $160–$210/mo on Railway and $346+/mo on Render.",
-    params: { ramGb: 8, vcpu: 4, egressGb: 1000, activePct: 80, billing: "monthly" },
-    faqs: [
-      { q: "Why do agencies prefer Cloudways at 8GB–16GB scale?", a: "Cloudways gives predictable flat pricing ($50/mo for 8GB, $100/mo for 16GB) with 5–6 TB included bandwidth and 24/7 support, preventing surprise egress spikes." },
-      { q: "When should an agency still pick Railway?", a: "For bespoke Node/Python/Go microservices with variable traffic that benefit from instant preview environments and auto-scaling." }
-    ]
+    title: "Railway vs Cloudways Velocity for Agencies (8 GB RAM, 2026)",
+    metaDesc: "Compare Railway vs Cloudways Velocity (Managed Node.js) vs DigitalOcean vs Render for an 8 GB RAM / 1 TB bandwidth agency stack.",
+    h1: "Railway vs Cloudways Velocity for Agencies",
+    params: { ramGb: 8, vcpu: 4, egressGb: 1000, activePct: 80, billing: "monthly", renderWorkspace: "auto" },
+    whoShouldNotSwitch: "Pick Railway over Cloudways Velocity if your agency hosts Python, Go, Rust, or custom Docker client apps rather than Node.js.",
+    lead(out) {
+      const doRes = byId(out, "digitalocean");
+      const cw = byId(out, "cloudways");
+      const rail = byId(out, "railway");
+      const render = byId(out, "render");
+      return `For an agency stack needing 8 GB RAM, 4 vCPU, and 1,000 GB/month bandwidth (80% active), Cloudways Velocity (Managed Node.js, ${cw.tierName}) costs ${fmtUsd(cw.monthlyCost)}/mo vs Railway at ${fmtUsd(rail.monthlyCost)}/mo — saving ${fmtUsd(rail.monthlyCost - cw.monthlyCost)}/mo for Node.js workloads. Self-managed DigitalOcean is ${fmtUsd(doRes.monthlyCost)}/mo and Render hits ${fmtUsd(render.monthlyCost)}/mo.`;
+    },
+    faqs(out) {
+      const cw = byId(out, "cloudways");
+      const rail = byId(out, "railway");
+      return [
+        {
+          q: "Why does Cloudways Velocity beat Railway at 1 TB of agency traffic?",
+          a: `Cloudways Velocity (${fmtUsd(cw.monthlyCost)}/mo) includes 5,000 GB of bandwidth, whereas Railway (${fmtUsd(rail.monthlyCost)}/mo) bills $50/mo for 1,000 GB of egress on top of RAM and vCPU.`
+        },
+        {
+          q: "What if our agency runs WordPress or Laravel instead of Node.js?",
+          a: `Cloudways also offers Flexible and Autonomous plans specifically for WordPress, PHP, and Laravel—Velocity is their managed Node.js line.`
+        },
+        {
+          q: "Does Railway include unlimited team seats?",
+          a: `Railway Pro ($20 min) includes unlimited workspace seats, making it easy for multi-developer teams.`
+        }
+      ];
+    }
   },
   {
     slug: "paas-bandwidth-overage-comparison",
     calculator: "cloud_hosting",
-    title: "PaaS Bandwidth Overage Comparison: Render vs Railway vs DO (2026)",
-    metaDesc: "Compare outbound egress & bandwidth overage fees in Dec 2026: DigitalOcean ($0.01/GB), Cloudways ($0.02/GB), Railway ($0.05/GB), and Render ($0.15/GB).",
+    title: "PaaS Bandwidth Egress Overage Comparison (2026 Rates)",
+    metaDesc: "Compare real outbound bandwidth overage bills across Render ($0.15/GB), Railway ($0.05/GB), Cloudways ($0.02/GB), and DigitalOcean ($0.01/GB) at 1.5 TB.",
     h1: "PaaS Bandwidth Overage Comparison (2026)",
-    lead: "Bandwidth is the #1 hidden bill shock in 2026 cloud hosting. At 1,500 GB monthly egress on a 4 GB app, Render charges $221.25 in bandwidth overages alone ($0.15/GB), Railway charges $75 ($0.05/GB), while DigitalOcean and Cloudways include 4,000 GB free.",
-    params: { ramGb: 4, vcpu: 2, egressGb: 1500, activePct: 75, billing: "monthly" },
-    faqs: [
-      { q: "Which cloud host has the cheapest bandwidth in 2026?", a: "DigitalOcean (500 GB–6 TB included, $0.01/GB overage) and Cloudways (3–6 TB included, $0.02/GB overage) crush traditional PaaS providers on egress." },
-      { q: "How can I cut Render or Railway egress fees immediately?", a: "Put Cloudflare's free CDN in front of static assets and API responses, or move bandwidth-heavy workloads onto DigitalOcean or Cloudways." }
-    ]
+    params: { ramGb: 4, vcpu: 2, egressGb: 1500, activePct: 75, billing: "monthly", renderWorkspace: "auto" },
+    whoShouldNotSwitch: "Never pay $0.15/GB PaaS egress for images, videos, or downloads—offload static files to an edge CDN or zero-egress object storage before switching compute hosts.",
+    lead(out) {
+      const doRes = byId(out, "digitalocean");
+      const cw = byId(out, "cloudways");
+      const rail = byId(out, "railway");
+      const render = byId(out, "render");
+      return `At 1,500 GB/month of outbound bandwidth on a 4 GB RAM / 2 vCPU app, bandwidth dominates the bill: Render reaches ${fmtUsd(render.monthlyCost)}/mo (${fmtUsd(out.derived.renderOverage)} in $0.15/GB overages alone), Railway hits ${fmtUsd(rail.monthlyCost)}/mo ($75 egress at $0.05/GB), while Cloudways Velocity (${fmtUsd(cw.monthlyCost)}/mo) and DigitalOcean (${fmtUsd(doRes.monthlyCost)}/mo) both include 4,000 GB with $0 overage.`;
+    },
+    faqs(out) {
+      const render = byId(out, "render");
+      const doRes = byId(out, "digitalocean");
+      return [
+        {
+          q: "What are the exact 2026 outbound bandwidth overage rates?",
+          a: `Render: $0.15/GB (past 5 GB Hobby / 25 GB Pro). Railway: $0.05/GB from GB 1. Cloudways Velocity: $0.02/GB (past 3–7 TB included). DigitalOcean: $0.01/GB (past 500 GB–7 TB included).`
+        },
+        {
+          q: "How much can a CDN save on Render?",
+          a: `Cutting origin egress from 1,500 GB down to 100 GB trims Render's bill from ${fmtUsd(render.monthlyCost)}/mo to under $125/mo.`
+        },
+        {
+          q: "Why does DigitalOcean stay at $24/mo even at 1.5 TB?",
+          a: `Because the Basic 4 GB Droplet (${fmtUsd(doRes.monthlyCost)}/mo) includes 4,000 GB of outbound transfer before $0.01/GB overages ever begin.`
+        }
+      ];
+    }
   }
 ];

@@ -9,7 +9,7 @@ const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "site-output");
-const SHOTS = path.join(ROOT, "screenshots");
+const SHOTS = "/workspace/kevin-canon/web/screenshots/billmystack";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const MIME = {
@@ -17,7 +17,8 @@ const MIME = {
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".mjs": "application/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8"
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml"
 };
 
 const server = http.createServer((req, res) => {
@@ -35,24 +36,31 @@ await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const { port } = server.address();
 const base = `http://127.0.0.1:${port}`;
 
+const pages = [
+  { name: "home", route: "/" },
+  { name: "automation", route: "/calculators/automation/" },
+  { name: "ai-voice", route: "/calculators/ai-voice-agents/" },
+  { name: "cloud-hosting", route: "/calculators/cloud-hosting/" },
+  { name: "compare-50k", route: "/compare/make-vs-zapier-50k-tasks/" }
+];
+
 try {
-  const targets = [
-    { url: `${base}/`, out: path.join(SHOTS, "homepage-hero.png"), size: "1440,1040" },
-    { url: `${base}/calculators/cloud-hosting/?ramGb=4&vcpu=2&egressGb=500&activePct=75`, out: path.join(SHOTS, "calculator-interactive.png"), size: "1440,1040" }
-  ];
-  for (const t of targets) {
-    await execFileAsync("/usr/bin/google-chrome", [
-      "--headless=new",
-      "--no-sandbox",
-      "--disable-gpu",
-      "--disable-dev-shm-usage",
-      "--hide-scrollbars",
-      "--virtual-time-budget=2000",
-      `--window-size=${t.size}`,
-      `--screenshot=${t.out}`,
-      t.url
-    ], { timeout: 25000 });
-    console.log("Captured:", t.out, fs.statSync(t.out).size, "bytes");
+  for (const p of pages) {
+    for (const vp of [{ tag: "desktop", size: "1440,900" }, { tag: "mobile", size: "390,844" }]) {
+      const outPath = path.join(SHOTS, `${p.name}-${vp.tag}.png`);
+      await execFileAsync("/usr/bin/google-chrome", [
+        "--headless=new",
+        "--no-sandbox",
+        "--disable-gpu",
+        "--disable-dev-shm-usage",
+        "--hide-scrollbars",
+        "--virtual-time-budget=2500",
+        `--window-size=${vp.size}`,
+        `--screenshot=${outPath}`,
+        base + p.route
+      ]);
+      console.log("Captured", outPath);
+    }
   }
 } finally {
   server.close();
